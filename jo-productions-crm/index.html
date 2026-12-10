@@ -121,6 +121,14 @@ textarea{min-height:96px;resize:vertical}
 .empty{padding:36px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
 .empty .btn{margin-top:12px}
 .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center}
+.cot{margin-bottom:22px}.cotg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.qres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.qres .fig-n{font-size:24px}
+.qbig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.qbig.wn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}.qbig.dn{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.qp{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.qp small{font-size:15px;font-weight:500;color:var(--mute)}
+.qv{display:flex;flex-direction:column;gap:3px;font-size:14px}.qv b{font-size:16px}
+.cota{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cota select{width:auto;flex:1 1 200px;max-width:320px}
+@media(max-width:800px){.cotg{grid-template-columns:1fr}.qbig{grid-template-columns:1fr}.qres{grid-template-columns:1fr 1fr;gap:10px}.qres>div:last-child{grid-column:span 2}.qres .fig-n{font-size:20px}.cota select{max-width:none}}
 .calc .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .calc label,.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
@@ -301,7 +309,7 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
-const CATS=['Sitio web','Vídeo','Foto','Redes sociales','Publicidad','Automatización','IRIS','Por horas'];
+const CATS=['Sitio web','Aplicación web','Inteligencia artificial','Automatización','Publicidad','Redes sociales','Vídeo','Foto','IRIS','Por horas'];
 const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
@@ -333,6 +341,46 @@ const BASE=[
 ['s26','IRIS Performance: puesta en marcha','IRIS','forfait',39,1990,3990,'Todo Acquisition + seguimiento de ventas y presupuestos, panel de control, preparación de campañas. Compromiso 6 meses.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.'],
 ['s27','IRIS Performance: mensual','IRIS','mes',19,1490,2690,'Convertir y medir: campañas Meta o Google, seguimiento de ventas, informe con resultados.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.']
 ].map(([id,nombre,cat,unidad,horas,cobrado,rec,inc,noinc])=>({id,nombre,cat,unidad,horas,externos:0,cobrado,rec,inc,noinc}));
+
+/* Servicios publicados en joproductions.ch/tarifs (10.12.2026). Horas: estimación, a ajustar con las horas reales. cobrado = precio «desde» de la web. */
+const WEBSVC=[
+['s28','Sitio web simple (1 a 3 páginas)','Site web simple (1 à 3 pages)','Sitio web','forfait',6,600,'1 a 3 páginas sobre una plantilla adaptada a la marca, móvil primero, formulario de contacto, SEO básico, puesta en línea.','Textos desde cero, fotos o vídeos nuevos, funciones a medida, alojamiento y dominio.'],
+['s29','Gestión de publicidad Meta + Google Ads (mensual)','Gestion publicité Meta + Google Ads (mensuel)','Publicidad','mes',8,1000,'Campañas Facebook, Instagram y Google gestionadas y optimizadas cada semana, ciblage por zona, seguimiento del presupuesto en IRIS, informe mensual.','Presupuesto publicitario (lo paga el cliente, mínimo recomendado 500 a 800 CHF al mes), creación de vídeos.'],
+['s30','Asistente IA en el sitio y WhatsApp: puesta en marcha','Assistant IA site + WhatsApp : mise en place','Inteligencia artificial','forfait',10,1490,'Asistente que conoce servicios, precios y horarios; responde en el sitio, WhatsApp o Instagram; recoge las demandas serias o reserva en la agenda; pruebas con el cliente.','Suscripciones de herramientas del cliente, integraciones a medida no previstas, idiomas adicionales.'],
+['s31','Asistente IA en el sitio y WhatsApp: mensual','Assistant IA site + WhatsApp : mensuel','Inteligencia artificial','mes',1,149,'Seguimiento de las conversaciones, ajuste de las respuestas, corrección de errores.','Recorridos nuevos, integraciones nuevas.'],
+['s32','Agente telefónico IA: puesta en marcha','Agent téléphonique IA : mise en place','Inteligencia artificial','forfait',6.5,990,'Agente con voz natural que contesta, informa, toma citas o mensajes y envía un resumen de cada llamada; reglas de lo que puede hacer.','Número de teléfono y minutos de llamada (en el mensual), integraciones a medida.'],
+['s33','Agente telefónico IA: mensual (unos 300 minutos)','Agent téléphonique IA : mensuel (≈ 300 minutes)','Inteligencia artificial','mes',1,249,'Unos 300 minutos de llamada, seguimiento y ajustes, resúmenes de llamadas.','Minutos por encima de 300, recorridos nuevos. Coste de los minutos: a rellenar en costes externos.'],
+['s34','Pack «Automatiser» (asistente IA + teléfono + citas): puesta en marcha','Pack « Automatiser » (assistant IA + téléphone + rendez-vous) : mise en place','Inteligencia artificial','forfait',16.5,2490,'Asistente IA en sitio y WhatsApp, agente telefónico IA y reserva de citas conectada a la agenda, todo probado.','Suscripciones de herramientas del cliente, integraciones a medida no previstas.'],
+['s35','Pack «Automatiser»: mensual','Pack « Automatiser » : mensuel','Inteligencia artificial','mes',2,349,'Seguimiento del asistente, del agente telefónico y de las citas, ajustes, informe simple.','Minutos de llamada por encima del paquete, recorridos nuevos.'],
+['s36','Automatización de una tarea simple','Automatisation d\'une tâche simple','Automatización','forfait',4.5,690,'Una tarea repetitiva automatizada (por ejemplo formulario → CRM → correo), pruebas y documentación corta.','Herramientas o suscripciones del cliente, varias tareas.'],
+['s37','Pack de 3 a 5 automatizaciones','Pack de 3 à 5 automatisations','Automatización','forfait',20,2500,'Análisis de los procesos, 3 a 5 automatizaciones conectadas entre las herramientas del cliente, pruebas y formación. En la web: 2 500 a 4 500 CHF.','Herramientas o suscripciones del cliente, desarrollo de una aplicación.'],
+['s38','Seguimiento mensual de automatizaciones','Suivi mensuel des automatisations','Automatización','mes',0.75,99,'Vigilancia de los flujos, corrección de errores, pequeños ajustes.','Automatizaciones nuevas.'],
+['s39','Aplicación web a medida: primera versión','Application web sur mesure : première version','Aplicación web','forfait',32,4900,'Primera versión con lo esencial (logiciel métier, reservas, pedidos…), funciona en ordenador y móvil, entrega por etapas.','Aplicación en las stores, funciones fuera de la primera versión (se cotizan por horas), alojamiento.'],
+['s40','CRM o herramienta interna a medida: primera versión','CRM ou outil interne sur mesure : première version','Aplicación web','forfait',36,4900,'Seguimiento de clientes adaptado a la actividad, relances, tablero de cifras, conexión con las herramientas del cliente.','Migración de datos compleja, funciones fuera de la primera versión.'],
+['s41','Espacio cliente o panel de control a medida: primera versión','Espace client ou tableau de bord sur mesure : première version','Aplicación web','forfait',30,4900,'Espacio donde los clientes siguen demandas, documentos o reservas, o panel con las cifras clave (como IRIS).','Funciones fuera de la primera versión, aplicación en las stores.'],
+['s42','Mantenimiento de una aplicación web (mensual)','Maintenance d\'une application web (mensuel)','Aplicación web','mes',0.8,120,'Actualizaciones, copias de seguridad, vigilancia, corrección de errores.','Funciones nuevas (por horas).']
+].map(([id,nombre,fr,cat,unidad,horas,cobrado,inc,noinc])=>({id,nombre,fr,cat,unidad,horas,externos:0,cobrado,web:cobrado,inc,noinc}));
+/* Referencias de mercado (Suiza romande), de la página de Notion «Referencias de mercado», 10.12.2026. */
+const MKT=[
+[/refonte|vitrin/,900,6400,3100,'Sitio vitrina en agencia, media 3 100 (nextupweb)'],
+[/landing/,500,3000,1200,'Sitio de una página, media 1 200 (nextupweb)'],
+[/sitio web simple|site web simple/,490,3000,1200,'Paquetes 490 a 1 100; una página de agencia, media 1 200'],
+[/tienda|boutique|venta en l[ií]nea|vente en ligne/,890,1490,1190,'Tienda pequeña en paquete publicado (plantilla)'],
+[/mantenimiento anual|maintenance annuelle/,600,null,600,'Mantenimiento de un sitio simple desde 600 al año'],
+[/wordpress/,47,null,null,'Mantenimiento mensual desde 47 CHF'],
+[/gesti[oó]n de redes|gestion r[ée]seaux/,400,1850,1400,'Community management 400 a 1 850 al mes'],
+[/gesti[oó]n (mensual )?de (campa|publi)|gestion (mensuelle )?(des campagnes|publicit)/,490,1200,845,'Gestión Meta Ads 490 a 1 200 al mes'],
+[/media jornada de rodaje|demi-journ[ée]e de tournage/,800,1400,1000,'Media jornada 400 + montaje 600 por día (Creamorphic)'],
+[/jornada de rodaje|journ[ée]e de tournage/,1500,2400,1950,'Vídeo de empresa 1 500 a 2 400 (Creamorphic)'],
+[/fotos sola|photo seule/,330,1100,715,'Media jornada de fotógrafo 330 a 1 100'],
+[/fotos y v[ií]deo|photo et vid[ée]o/,590,2000,1300,'Jornada de fotógrafo 590 a 2 000'],
+[/montaje de un reel|montage d.un reel/,150,300,190,'Montaje ≈ 75 CHF/h (Creamorphic)'],
+[/contenido mensual|contenu mensuel|8 reels/,1000,null,null,'Pack vídeo para redes desde 1 000 (HOTEI)'],
+];
+const nrm=t=>String(t||'').toLowerCase();
+const mktOf=x=>{if(!x)return null;if(x.unidad==='hora')return{min:120,max:200,avg:166,src:'Agencias web en Suiza: 120 a 250 CHF/h, media 166'};const n=nrm(x.nombre);const m=MKT.find(r=>r[0].test(n));return m?{min:m[1],max:m[2],avg:m[3],src:m[4]}:null};
+const justoP=(h,ext,m)=>{const fl=sueloP(h,ext),rc=calcP(h,ext);if(!m||!m.avg)return rc;return Math.max(fl,r10(Math.min(rc,Math.max(m.avg,fl))))};
+const DESC={1:0,3:5,6:8,12:10};
 
 const COLS=['clients','services','invoices','contracts','freelancers','horas','agenda'];
 const S={agenda:[],horas:[],clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
@@ -398,7 +446,7 @@ function render(){
   const ae=document.activeElement,keep=ae&&ae.id==='q'?[ae.selectionStart]:null;
   $('#main').innerHTML=(V[view]||V.panel)();
   if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(keep[0],keep[0])}}
-  if(view==='servicios')calcRes();
+  if(view==='servicios')qCalc();
 }
 function ringCard(fm,obj,M){const p=obj?fm/obj:0,r=44,C=2*Math.PI*r,pa=Math.min(1,p)*C,g=p>0&&p<1?15:0,falta=Math.max(0,obj-fm);
   return `<div class="card ringc"><div class="ringw"><svg viewBox="0 0 100 100" role="img" aria-label="${Math.round(p*100)} % del objetivo mensual"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#F3EFE7" stroke-width="10" stroke-linecap="round" stroke-dasharray="${p>=1?0:Math.max(.01,C-pa-2*g)} ${C}" stroke-dashoffset="${-(pa+g)}" transform="rotate(-90 50 50)"/>${p>0?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="#F26A2B" stroke-width="10" stroke-linecap="round" stroke-dasharray="${Math.max(.01,pa)} ${C}" transform="rotate(-90 50 50)"/>`:''}</svg><div class="rc"><b>${Math.round(p*100)} %</b><span>del objetivo</span></div></div>
@@ -462,13 +510,41 @@ const linkOf=(k,v)=>{v=String(v||'').trim();if(!v)return'';if(/^https:\/\//.test
 const socials=c=>!NET.some(n=>c.redes?.[n[0]])?'':`<span class="soc">${NET.filter(n=>c.redes?.[n[0]]).map(n=>{const u=linkOf(n[0],c.redes[n[0]]);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${n[1]}</a>`:`<span>${n[1]}</span>`}).join(' ')}</span>`;
 
 V.servicios=()=>{
-  const rows=[...S.services].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
-  return head('Servicios y <em>precios</em>',`Vendes por hora: <b>${ventaH()} CHF/h</b>. Precio = horas × ${ventaH()} CHF + costes externos con ${st().margen} % de margen, redondeado a 10. El suelo es tu coste real (${rateRaw().toFixed(1)} CHF/h): por debajo pierdes dinero.`,`${mcp?'<button class="btn" data-a="n-cat">Traer de Notion</button>':''}<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
-  `<div class="card calc" style="margin-bottom:22px"><div class="f"><div><label for="ch">Horas estimadas</label><input id="ch" type="number" step="0.5" min="0" value="10"></div><div><label for="ce">Costes externos (CHF)</label><input id="ce" type="number" min="0" value="0"></div><p class="note w" style="margin:0">Suma preparación, ejecución, montaje, correcciones, entrega y desplazamientos.</p></div><div class="res" id="cres"></div></div>
-  <p class="why"><b>Cómo usar las horas.</b> Para un proyecto cerrado, presupuesta las horas estimadas como precio fijo: el cliente sabe lo que paga. Para trabajo abierto, cambios fuera del presupuesto y horas extra, regístralas en <a href="#horas">Horas</a> y factúralas a ${ventaH()} CHF/h. «Antes» y «CHF/h antes» muestran lo que cobrabas y lo que ganabas por hora con ese precio.</p>
-  ${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Suelo</th><th class="n">Precio</th><th class="n">Antes</th><th class="n">CHF/h antes</th></tr></thead><tbody>${rows.map(s=>{const sl=sueloP(s.horas,s.externos),eh=s.cobrado?s.cobrado/s.horas:null;return `<tr class="click" data-svc="${esc(s.id)}"><td><b>${esc(s.nombre)}</b><br><small class="note">${esc(s.cat)}</small></td><td>${esc(s.unidad)}</td><td class="n">${String(s.horas).replace('.',',')}</td><td class="n">${num(sl)}</td><td class="n"><b>${num(calcP(s.horas,s.externos))}</b></td><td class="n">${s.cobrado?num(s.cobrado):'—'}</td><td class="n ${eh==null?'':eh<rateRaw()*.8?'dn':eh<rateRaw()?'wn':'up'}">${eh==null?'—':Math.round(eh)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (27 servicios)</button></div>`}`;
+  const rows=[...S.services].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)),miss=missingWeb();
+  return head('Servicios y <em>precios</em>',`Vendes a <b>${ventaH()} CHF/h</b>. Tu coste real es <b>${rateRaw().toFixed(1)} CHF/h</b>: es el suelo, por debajo pierdes dinero. El precio justo no pasa de lo que cobra el mercado cuando tus horas lo permiten.`,`${mcp?'<button class="btn" data-a="n-cat">Traer de Notion</button>':''}<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
+  (miss.length&&S.services.length?`<p class="note w" style="margin:0 0 16px">Faltan ${miss.length} servicios de tu web (IA, automatización, aplicaciones y CRM a medida, publicidad Meta + Google). <button class="btn sm pri" data-a="addweb">Añadirlos al catálogo</button></p>`:'')+
+  cotiz()+
+  `<p class="why"><b>Cómo leer la tabla.</b> <b>Suelo</b>: horas × tu coste real. <b>Recomendado</b>: horas × ${ventaH()} CHF/h + externos con ${st().margen} %. <b>Mercado</b>: lo que cobran otras agencias en Suiza romande. <b>Justo</b>: el recomendado, bajado hasta la media del mercado si hace falta, pero nunca por debajo del suelo. Un aviso rojo quiere decir que tus horas superan lo que paga el mercado: reduce el alcance o revisa las horas.</p>
+  ${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Suelo</th><th class="n">Recomendado</th><th class="n">Mercado</th><th class="n">Justo</th><th class="n">Antes / web</th><th></th></tr></thead><tbody>${rows.map(x=>{const fl=sueloP(x.horas,x.externos),m=mktOf(x),j=justoP(x.horas,x.externos,m),over=m&&m.max&&fl>m.max,low=x.cobrado&&x.cobrado<fl;
+   return `<tr class="click" data-svc="${esc(x.id)}"><td><b>${esc(x.nombre)}</b><br><small class="note">${esc(x.cat)}${over?' · <span class="dn">tu suelo supera el mercado</span>':''}</small></td><td>${esc(x.unidad)}</td><td class="n">${hrs(x.horas)}</td><td class="n">${num(fl)}</td><td class="n">${num(calcP(x.horas,x.externos))}</td><td class="n" title="${esc(m?.src||'')}">${m?`${num(m.min)}${m.max?'–'+num(m.max):'+'}`:'—'}</td><td class="n"><b>${num(j)}</b></td><td class="n ${low?'dn':''}">${x.cobrado?num(x.cobrado):'—'}</td><td class="n"><button class="btn sm" data-a="cot" data-s="${esc(x.id)}">Cotizar</button></td></tr>`}).join('')}</tbody></table></div><p class="note">«Antes / web» en rojo: lo que cobrabas o anuncias en la web está por debajo de tu coste.</p>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (${BASE.length+WEBSVC.length} servicios)</button></div>`}`;
 };
-function calcRes(){const h=+($('#ch')?.value||0),e=+($('#ce')?.value||0),c=calcP(h,e),s=sueloP(h,e),min=+st().minimo;const r=$('#cres');if(!r)return;r.innerHTML=`<div><div class="note">Suelo</div><div class="fig-n">${num(s)}</div><div class="note">cubre tus costes</div></div><div><div class="note">Precio</div><div class="fig-n" style="color:var(--bz)">${num(c)}</div><div class="note">${hrs(h)} h × ${ventaH()} CHF/h</div></div><div><div class="note">Con IVA ${st().tva} %</div><div class="fig-n">${num(Math.round(c*(1+st().tva/100)))}</div><div class="note ${c<min?'dn':''}">${c<min?'bajo el mínimo de '+chf(min)+': véndelo como añadido':'precio para el devis, sin IVA'}</div></div>`}
+const missingWeb=()=>WEBSVC.filter(w=>!S.services.some(x=>x.id===w.id||nrm(x.nombre)===nrm(w.nombre)||nrm(x.nombre)===nrm(w.fr)));
+let Q={nombre:'',sid:'',h:10,e:0,m:'forfait',c:1,p:'',cli:''};
+function cotiz(){const names=S.services.map(x=>x.nombre);
+  return `<div class="card cot" id="cot"><h2>Cotizador</h2><p class="note" style="margin-top:-6px">Elige un servicio del catálogo o escribe uno nuevo, ajusta las horas que te va a llevar y mira cuánto cobrar.</p>
+  <div class="cotg"><div class="f">
+   <div class="w"><label for="q-s">Servicio</label><input id="q-s" list="q-list" value="${esc(Q.nombre)}" placeholder="Escribe o elige: web, reel, CRM, asistente IA…" autocomplete="off"><datalist id="q-list">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+   <div><label for="q-h">Horas que te llevará</label><input id="q-h" type="number" step="0.5" min="0" value="${Q.h}"></div>
+   <div><label for="q-e">Costes externos (CHF)</label><input id="q-e" type="number" min="0" value="${Q.e}"></div>
+   <div><label for="q-m">Cómo lo cobras</label><select id="q-m"><option value="forfait" ${Q.m==='forfait'?'selected':''}>Proyecto, una vez</option><option value="mes" ${Q.m==='mes'?'selected':''}>Cada mes</option><option value="hora" ${Q.m==='hora'?'selected':''}>Por horas</option></select></div>
+   <div id="q-cw"><label for="q-c">Compromiso</label><select id="q-c">${Object.entries(DESC).map(([k,d])=>`<option value="${k}" ${+Q.c===+k?'selected':''}>${k==='1'?'Mes a mes, sin descuento':k+' meses · −'+d+' %'}</option>`).join('')}</select></div>
+   <div class="w"><label for="q-p">Precio que vas a pedir (opcional)</label><input id="q-p" type="number" min="0" step="10" value="${Q.p}" placeholder="vacío = precio justo"></div>
+  </div><div id="q-res"></div></div>
+  <div class="cota"><select id="q-cli" aria-label="Cliente"><option value="">Elige un cliente…</option>${S.clients.filter(c=>c.estado!=='Perdido').map(c=>`<option value="${esc(c.id)}" ${Q.cli===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><button class="btn pri" data-a="q-add">Añadir al cliente</button><button class="btn" data-a="q-save" id="q-sv">Guardar en el catálogo</button></div></div>`}
+function qRead(){const g=id=>$('#'+id);if(!g('q-s'))return;Q.nombre=g('q-s').value.trim();Q.h=+String(g('q-h').value).replace(',','.')||0;Q.e=+g('q-e').value||0;Q.m=g('q-m').value;Q.c=+g('q-c').value||1;Q.p=g('q-p').value;Q.cli=g('q-cli').value}
+function qPrice(){const m0=Q.m,x=S.services.find(y=>y.id===Q.sid),mk=mktOf(x||{nombre:Q.nombre,unidad:m0});
+  const fl=m0==='hora'?Math.ceil(rateRaw()):sueloP(Q.h,Q.e),rc=m0==='hora'?ventaH():calcP(Q.h,Q.e),ju=m0==='hora'?ventaH():justoP(Q.h,Q.e,mk);
+  const d=m0==='mes'?DESC[Q.c]||0:0,base=d?Math.max(fl,r10(ju*(1-d/100))):ju,fin=Q.p!==''?+Q.p:base;return{fl,rc,ju,d,base,fin,mk,x}}
+function qCalc(){qRead();const r=$('#q-res');if(!r)return;$('#q-cw').style.display=Q.m==='mes'?'':'none';
+  const {fl,rc,ju,d,base,fin,mk,x}=qPrice(),u=Q.m==='mes'?' /mes':Q.m==='hora'?' /h':'',gain=fin-fl,ph=Q.m==='hora'?fin:Q.h?fin/Q.h:0;
+  const st_=fin<fl?['dn','Pierdes dinero',`${chf(fl-fin)} por debajo de tu coste. Reduce el alcance antes de bajar el precio.`]:mk&&mk.max&&fin>mk.max?['wn','Por encima del mercado',`Las agencias de la zona cobran hasta ${chf(mk.max)}. Justifícalo o reduce horas.`]:fin<rc?['ok','Justo',`Cubres tu coste y ganas ${chf(gain)} (${num(ph)} CHF/h efectivos).`]:['ok','Rentable',`Ganas ${chf(gain)} sobre tu coste (${num(ph)} CHF/h efectivos).`];
+  $('#q-sv').style.display=x||!Q.nombre?'none':'';
+  r.innerHTML=`<div class="qres"><div><div class="note">Suelo</div><div class="fig-n">${num(fl)}</div><div class="note">no bajes de aquí</div></div><div><div class="note">Recomendado</div><div class="fig-n">${num(rc)}</div><div class="note">${Q.m==='hora'?'tu tarifa de venta':`${hrs(Q.h)} h × ${ventaH()}`}</div></div><div><div class="note">Mercado</div><div class="fig-n">${mk?`${num(mk.min)}${mk.max?'–'+num(mk.max):'+'}`:'—'}</div><div class="note">${esc(mk?.src||'sin referencia')}</div></div></div>
+  <div class="qbig ${st_[0]}"><div><div class="note">${Q.p!==''?'Tu precio':d?`Precio justo con −${d} %`:'Precio justo'}</div><div class="qp">${num(fin)} CHF<small>${u}</small></div>${d&&Q.p===''?`<div class="note">Sin compromiso: ${chf(ju)}${u}. ${Q.c} meses = ${chf(fin*Q.c)} en total, el cliente ahorra ${chf((ju-fin)*Q.c)}.${base===fl&&ju*(1-d/100)<fl?' El descuento se ha limitado a tu suelo.':''}</div>`:''}</div><div class="qv"><b>${st_[1]}</b><span>${st_[2]}</span></div></div>
+  ${x?.web?`<p class="note" style="margin:8px 0 0">En tu web: desde ${chf(x.web)}${u}.${x.web<fl?' <span class="dn">Está por debajo de tu coste: súbelo en la web o reduce lo que incluye.</span>':''}</p>`:''}
+  ${Q.m==='mes'&&Q.p===''?'<p class="note" style="margin:8px 0 0">Mensual más barato: el trabajo recurrente cuesta menos de vender y de arrancar, así que el descuento sale del margen y nunca baja de tu coste.</p>':''}`}
+function qPick(id){const x=svc(id);if(!x)return;Q={...Q,nombre:x.nombre,sid:x.id,h:+x.horas||0,e:+x.externos||0,m:x.unidad==='mes'?'mes':x.unidad==='hora'?'hora':'forfait',c:1,p:''}}
+
 
 V.facturas=()=>{
   const l=[...S.invoices].sort((a,b)=>(b.num||'').localeCompare(a.num||''));
@@ -792,7 +868,7 @@ const FASE_IN={'Prospecto':'Prospecto','Contactado':'Prospecto','Propuesta envia
 const FASE_OUT={Prospecto:'Prospecto',Propuesta:'Propuesta enviada','Negociación':'Negociación',Activo:'Activo',Pausado:'En pausa',Perdido:'Perdido'};
 const ORI_IN={'Instagram':'Instagram','Referido':'Recomendación','Prospección directa':'Llamada en frío','Web':'Web','Evento':'Evento','Otro':'Otro'};
 const ORI_OUT=Object.fromEntries(Object.entries(ORI_IN).map(([a,b])=>[b,a]));
-const CAT_IN={'Vidéo':'Vídeo','Photo':'Foto','Site web':'Sitio web','Réseaux sociaux':'Redes sociales','Publicité':'Publicidad','Automatisation':'Automatización','IRIS mensuel':'IRIS',"Travail à l'heure":'Por horas'};
+const CAT_IN={'Application web':'Aplicación web','Intelligence artificielle':'Inteligencia artificial','Vidéo':'Vídeo','Photo':'Foto','Site web':'Sitio web','Réseaux sociaux':'Redes sociales','Publicité':'Publicidad','Automatisation':'Automatización','IRIS mensuel':'IRIS',"Travail à l'heure":'Por horas'};
 const UNI_IN={forfait:'forfait',jour:'forfait',mois:'mes',heure:'hora'};
 const NRED=[['ig','📸 Instagram'],['fb','👍 Facebook'],['tt','🎵 TikTok'],['li','💼 LinkedIn'],['web','🌐 Sitio web']];
 const ESTF_OUT={borrador:'Borrador',enviada:'Enviado',pagada:'Pagado',vencida:'Vencido'};
@@ -801,7 +877,7 @@ async function nRows(ds){let out=[],cur=null;for(let k=0;k<20;k++){const d={mode
 function nState(m,busy){nMsg=m;nBusy=!!busy;const e=$('#nstat');if(e)e.textContent=m;document.querySelectorAll('[data-a^="n-"]').forEach(b=>b.disabled=nBusy)}
 async function nPullCat(){if(nBusy)return;nState('Leyendo el catálogo de Notion…',1);try{const rows=await nRows(st().nCat);if(!rows.length)throw{message:'el catálogo de Notion está vacío'};
   const keep=new Set(S.clients.flatMap(c=>(c.lineas||[]).map(l=>l.sid)));let n=0;
-  for(const r of rows){const id='n'+pid(r.url);const old=svc(id)||{};put('services',{...old,id,notion:r.url,nombre:md(r['Prestation'])||'Prestation',cat:CAT_IN[r['Catégorie']]||old.cat||'Sitio web',unidad:UNI_IN[r['Unité']]||'forfait',horas:nNum(r['Heures estimées'])??0,externos:nNum(r['Coûts externes'])??0,cobrado:nNum(r['Prix pratiqué']),inc:md(r['Ce qui est inclus']),noinc:md(r["Ce qui n'est pas inclus"])});n++}
+  for(const r of rows){const id='n'+pid(r.url);const old=svc(id)||{};put('services',{...old,id,notion:r.url,nombre:md(r['Prestation'])||'Prestation',cat:CAT_IN[r['Catégorie']]||old.cat||'Sitio web',unidad:UNI_IN[r['Unité']]||'forfait',horas:nNum(r['Heures estimées'])??0,externos:nNum(r['Coûts externes'])??0,cobrado:nNum(r['Prix pratiqué']),web:WEBSVC.find(w=>nrm(w.fr)===nrm(md(r['Prestation'])))?.web,inc:md(r['Ce qui est inclus']),noinc:md(r["Ce qui n'est pas inclus"])});n++}
   const ids=new Set(rows.map(r=>'n'+pid(r.url)));const gone=S.services.filter(x=>/^s\d\d$/.test(x.id)&&!keep.has(x.id));for(const x of gone){S.services=S.services.filter(y=>y.id!==x.id);if(db)db.collection('services').doc(x.id).delete().catch(()=>{})}saveLocal();render();
   nState(`Catálogo actualizado: ${n} servicios desde Notion, a ${ventaH()} CHF/h.`)}catch(e){nState(nErr(e))}}
 async function nPullCli(){if(nBusy)return;nState('Leyendo clientes de Notion…',1);try{const rows=await nRows(st().nCli);let nw=0,up=0;
@@ -849,7 +925,11 @@ document.addEventListener('click',e=>{
     const n={id:uid(),tipo:aFil!=='todo'?aFil:'tournage',fecha:dy.dataset.day,equipo:[],plataformas:['Instagram']};
     if(dy.dataset.slot){const r=dy.getBoundingClientRect(),mm=Math.max(0,Math.min(1410,Math.floor((e.clientY-r.top)/HPX*2)*30));n.hora=p2(mm/60|0)+':'+p2(mm%60);const f=mm+(DUR[n.tipo]||60);n.fin=f>=1440?'23:59':p2(f/60|0)+':'+p2(f%60)}
     evForm(n)}}
-  if(a==='importcat'){BASE.forEach(s=>put('services',{...s}));toast('Catálogo importado')}
+  if(a==='importcat'){[...BASE,...WEBSVC].forEach(s=>put('services',{...s}));toast('Catálogo importado')}
+  if(a==='addweb'){const m=missingWeb();m.forEach(x=>put('services',{...x}));toast(`${m.length} servicios añadidos`)}
+  if(a==='cot'){qPick(e.target.closest('[data-s]').dataset.s);render();$('#cot')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='q-add'){qRead();const c=cli(Q.cli);if(!c)return toast('Elige un cliente');if(!Q.nombre)return toast('Escribe el servicio');const {fin,d}=qPrice();const cc=JSON.parse(JSON.stringify(c));(cc.lineas||=[]).push({sid:Q.sid||'',nombre:Q.nombre,unidad:Q.m,horas:Q.m==='hora'?1:Q.h,precio:fin,motivo:d&&Q.p===''?`Compromiso ${Q.c} meses, −${d} %`:''});if(Q.m==='mes'&&Q.c>1)cc.meses=Math.max(+cc.meses||0,Q.c);put('clients',cc);if(cc.notion&&mcp)nPushCli(cc);toast(`Añadido a ${c.nombre}: ${chf(fin)}${Q.m==='mes'?' al mes':''}`)}
+  if(a==='q-save'){qRead();svcForm({id:uid(),nombre:Q.nombre,cat:'Por horas',unidad:Q.m,horas:Q.h,externos:Q.e})}
   if(a==='export')save('jo-crm-copia-'+today()+'.json',JSON.stringify(S,null,1));if(a==='copyjson')copy(JSON.stringify(S));
   if(a==='import')openDlg('Importar copia','<label for="imp" class="note">Pega aquí el JSON de una copia o elige el archivo.</label><textarea id="imp" style="min-height:200px"></textarea><input type="file" id="impf" accept=".json" style="margin-top:10px">','<button class="btn pri" data-x="doimp">Importar (añade y reemplaza por id)</button>');
   const r=e.target.closest('[data-cli],[data-svc],[data-inv],[data-ctr],[data-fl]');
@@ -906,8 +986,8 @@ dlg.addEventListener('change',e=>{const t=e.target;
   if(t.id==='e-tipo'){const ev=readEv();if(ev.tipo==='post'&&!EST_POST.includes(ev.estado))ev.estado='Idea';if(ev.tipo!=='post'&&!EST_EV.includes(ev.estado))ev.estado='Previsto';if(ev.notas===SHOT&&ev.tipo!=='tournage')ev.notas='';evForm(ev)}
   if(t.name==='p-d'||t.name==='p-f'||t.id==='p-mes')pprev();
 });
-$('#main').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){cFilter=t.value;render()}if(t.id==='ch'||t.id==='ce')calcRes()});
-$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='hq-cli'){const c=cli(t.value);$('#hq-fac').value=!t.value||(c?.lineas||[]).some(isRec)&&!(c.lineas||[]).some(l=>!isRec(l))?'0':'1'}if(t.id==='cmode'){cMode=t.value;render()}if(t.id==='a-fil'){aFil=t.value;render()}if(t.id==='a-per'){aPer=t.value;render()}if(t.id==='a-cli'){aCli=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
+$('#main').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){cFilter=t.value;render()}if(t.id&&t.id.startsWith('q-')){if(t.id==='q-s'){const x=S.services.find(y=>nrm(y.nombre)===nrm(t.value));if(x){qPick(x.id);render();setTimeout(()=>{const h=$('#q-h');h&&h.focus()},0);return}Q.sid=''}qCalc()}});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='hq-cli'){const c=cli(t.value);$('#hq-fac').value=!t.value||(c?.lineas||[]).some(isRec)&&!(c.lineas||[]).some(l=>!isRec(l))?'0':'1'}if(t.id==='cmode'){cMode=t.value;render()}if(t.id&&t.id.startsWith('q-'))qCalc();if(t.id==='a-fil'){aFil=t.value;render()}if(t.id==='a-per'){aPer=t.value;render()}if(t.id==='a-cli'){aCli=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
 let drag=null;
 $('#main').addEventListener('dragstart',e=>{const c=e.target.closest('.cc');if(c){drag=c.dataset.cli;e.dataTransfer.effectAllowed='move'}});
 $('#main').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
