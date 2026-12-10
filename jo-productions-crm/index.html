@@ -7,7 +7,7 @@
 <link rel="icon" href="img/ring.png">
 <link rel="apple-touch-icon" href="img/ring.png">
 <title>jo.productions CRM</title>
-<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios con calculadora de precios por hora, facturas con IVA suiza, contratos de clientes y de freelance. Fondo marfil, estructura azul noche y acentos naranja, con un anillo de progreso hacia el objetivo mensual, tablero tipo kanban para el embudo de ventas y barra de pestañas inferior en el móvil.">
+<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios a precio por hora, registro de horas trabajadas que se convierten en factura, facturas con IVA suiza, contratos de clientes y de freelance. Fondo marfil, estructura azul noche y acentos naranja, con un anillo de progreso hacia el objetivo mensual, tablero tipo kanban para el embudo de ventas y barra de pestañas inferior en el móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&family=Newsreader:ital,opsz,wght@1,6..72,500&display=swap" rel="stylesheet">
 <style>
@@ -132,9 +132,13 @@ dialog::backdrop{background:#0F1B2Ab3}
 .db{padding:18px 22px}
 .df{position:sticky;bottom:0;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 22px calc(14px + var(--sab));border-top:1px solid var(--line)}
 .df .sp{margin-right:auto}
-.lines .ln{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 2.8em;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.lines .ln{display:grid;grid-template-columns:minmax(0,1fr) 5em 7.5em 2.8em;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
 .lines .ln small{display:block;font-size:13px;margin-top:2px}
 .ln input{min-height:40px}
+.ln .u{display:block;font-size:12px;color:var(--mute,#5B6676);margin-top:2px;text-align:right}
+.hq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.hq .w2{grid-column:span 2}
+@media(max-width:600px){.hq .w2{grid-column:1/-1}}
 .ilin{display:grid;grid-template-columns:minmax(0,1fr) 4.5em 7em 2.8em;gap:8px;padding:6px 0}
 .doc{background:#fff;color:#0F1B2A;border:1px solid var(--line);border-radius:10px;padding:clamp(16px,4vw,32px);font-size:14px;overflow-x:auto}
 .doc pre{white-space:pre-wrap;font:inherit;margin:0}
@@ -183,7 +187,7 @@ dialog::backdrop{background:#0F1B2Ab3}
  .dh,.db,.df{padding-inline:16px}
  .df .btn{flex:1 1 auto}
  .ilin{grid-template-columns:minmax(0,1fr) 4em 6em 2.8em}
- .lines .ln{grid-template-columns:minmax(0,1fr) 6.5em 2.8em}
+ .lines .ln{grid-template-columns:minmax(0,1fr) 4.2em 6.2em 2.6em}
 }
 @media(prefers-reduced-motion:reduce){.bar .f,.ringw svg circle{transition:none}.btn:active{transform:none}}
 </style>
@@ -198,6 +202,7 @@ dialog::backdrop{background:#0F1B2Ab3}
   <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/></svg><span>Clientes</span><span class="cnt" id="c-cl"></span></a>
   <a href="#servicios" data-v="servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>Precios</span></a>
   <a href="#facturas" data-v="facturas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg><span>Facturas</span><span class="cnt" id="c-fa"></span></a>
+  <a class="x" href="#horas" data-v="horas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Horas</span><span class="cnt" id="c-ho"></span></a>
   <a class="x" href="#contratos" data-v="contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 20h6"/></svg><span>Contratos</span></a>
   <a class="x" href="#equipo" data-v="equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.2 1.4M18 14v6M15 17h6"/></svg><span>Freelances</span></a>
   <a class="x" href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Tarifa</span></a>
@@ -205,7 +210,7 @@ dialog::backdrop{background:#0F1B2Ab3}
   <p class="sig">Plus de clients, <em>moins de stress.</em></p>
   <div class="sync" id="sync">Cargando datos…</div>
 </nav>
-<div class="sheet" id="sheet"><a href="#contratos" data-v="contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 20h6"/></svg>Contratos</a><a href="#equipo" data-v="equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.2 1.4M18 14v6M15 17h6"/></svg>Freelances</a><a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Tarifa y ajustes</a></div>
+<div class="sheet" id="sheet"><a href="#horas" data-v="horas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Horas trabajadas</a><a href="#contratos" data-v="contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 20h6"/></svg>Contratos</a><a href="#equipo" data-v="equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.2 1.4M18 14v6M15 17h6"/></svg>Freelances</a><a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Tarifa y ajustes</a></div>
 <main id="main"><p class="note">Cargando el CRM…</p></main>
 </div>
 <dialog id="dlg"></dialog>
@@ -228,7 +233,7 @@ const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août',
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
 const CATS=['Sitio web','Vídeo','Foto','Redes sociales','Publicidad','Automatización','IRIS'];
-const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50};
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
 ['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
@@ -260,8 +265,8 @@ const BASE=[
 ['s27','IRIS Performance: mensual','IRIS','mes',19,1490,2690,'Convertir y medir: campañas Meta o Google, seguimiento de ventas, informe con resultados.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.']
 ].map(([id,nombre,cat,unidad,horas,cobrado,rec,inc,noinc])=>({id,nombre,cat,unidad,horas,externos:0,cobrado,rec,inc,noinc}));
 
-const COLS=['clients','services','invoices','contracts','freelancers'];
-const S={clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
+const COLS=['clients','services','invoices','contracts','freelancers','horas'];
+const S={horas:[],clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
 let db=null,dl=null,undo=null,logoData='';
 fetch('img/logo.png').then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{logoData=f.result};f.readAsDataURL(b)}).catch(()=>{});
 const LS='jo-crm-v1';
@@ -274,7 +279,9 @@ const coste=()=>(+st().ingreso+ +st().cargas+ +st().fijos);
 const rateRaw=()=>coste()*12/(+st().horasAnio||1);
 const rate=()=>+st().tarifa||Math.ceil(rateRaw()/10)*10;
 const r10=n=>Math.round(n/10)*10;
-const calcP=(h,ext)=>r10((h*rate()+(+ext||0))*(1+st().margen/100));
+/* Tarifa de venta por hora: coste/h redondeado + margen, a múltiplo de 5 (o la fijada en Ajustes) */
+const ventaH=()=>+st().venta||Math.round(rate()*(1+st().margen/100)/5)*5;
+const calcP=(h,ext)=>r10(h*ventaH()+(+ext||0)*(1+st().margen/100));
 const sueloP=(h,ext)=>r10(h*rateRaw()+(+ext||0));
 const capMes=()=>st().horasAnio/12;
 const svc=id=>S.services.find(s=>s.id===id);
@@ -287,6 +294,11 @@ const valCli=c=>(c.lineas||[]).reduce((a,l)=>a+(+l.precio||0)*(isRec(l)?(+c.mese
 const invTot=i=>{const ht=(i.lineas||[]).reduce((a,l)=>a+(+l.qty||0)*(+l.precio||0),0);const tva=i.tva?Math.round(ht*st().tva)/100:0;return{ht,tva,ttc:ht+tva}};
 const invEstado=i=>i.estado==='enviada'&&i.vence&&i.vence<today()?'vencida':i.estado;
 const ym=s=>s?s.slice(0,7):'';
+const equipo=()=>String(st().equipo||'').split(',').map(x=>x.trim()).filter(Boolean);
+const billed=h=>h.invoiceId&&S.invoices.some(i=>i.id===h.invoiceId);
+const hPend=()=>S.horas.filter(h=>h.facturable&&!billed(h)&&h.clientId);
+const sumH=a=>a.reduce((x,h)=>x+(+h.horas||0),0);
+const hrs=n=>String(Math.round((+n||0)*100)/100).replace('.',',');
 const lowFlag=l=>{const s=svc(l.sid);return s&&+l.precio<sueloP(l.horas??s.horas,s.externos)&&!l.motivo};
 
 /* ---------- datos ---------- */
@@ -301,8 +313,8 @@ $('#tundo').onclick=()=>{if(undo)undo();undo=null;$('#toast').style.display='non
 const V={};let view='panel',cFilter='',cMode=innerWidth<600?'list':'board';
 function render(){
   $('#c-cl').textContent=S.clients.filter(c=>c.estado==='Activo').length||'';
-  const pend=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i))).length;$('#c-fa').textContent=pend||'';
-  document.querySelectorAll('#nav a[data-v],#sheet a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));$('#more').classList.toggle('on',['contratos','equipo','ajustes'].includes(view));
+  const pend=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i))).length;$('#c-fa').textContent=pend||'';$('#c-ho').textContent=hPend().length?hrs(sumH(hPend()))+' h':'';
+  document.querySelectorAll('#nav a[data-v],#sheet a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));$('#more').classList.toggle('on',['horas','contratos','equipo','ajustes'].includes(view));
   const ae=document.activeElement,keep=ae&&ae.id==='q'?[ae.selectionStart]:null;
   $('#main').innerHTML=(V[view]||V.panel)();
   if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(keep[0],keep[0])}}
@@ -322,13 +334,14 @@ V.panel=()=>{
   const pendI=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i)));
   const venc=pendI.filter(i=>invEstado(i)==='vencida');
   const pipe=S.clients.filter(c=>['Prospecto','Propuesta','Negociación'].includes(c.estado));
-  const M=mrr(),H=hrsRec(),cap=capMes(),pc=Math.round(H/cap*100);
+  const M=mrr(),H=hrsRec(),cap=capMes(),HR=sumH(S.horas.filter(h=>ym(h.fecha)===m)),HU=Math.max(H,HR),pc=Math.round(HU/cap*100),HP=sumH(hPend());
   const al=[];
   venc.forEach(i=>al.push(['r',`Factura ${esc(i.num)} vencida: ${esc(cli(i.clientId)?.nombre||'')}, ${chf(invTot(i).ttc)}`,'#facturas']));
   S.contracts.filter(c=>c.fin&&c.estado==='firmado'&&c.fin>=now&&c.fin<=addDays(now,30)).forEach(c=>al.push(['w',`Contrato «${esc(c.titulo)}» termina el ${fd(c.fin)}: preparar renovación`,'#contratos']));
   S.clients.filter(c=>c.proxFecha&&c.proxFecha<=now&&!['Perdido'].includes(c.estado)).forEach(c=>al.push(['w',`${esc(c.nombre)}: ${esc(c.proxAccion||'próxima acción')} (${fd(c.proxFecha)})`,'#clientes']));
   S.clients.forEach(c=>(c.lineas||[]).filter(lowFlag).forEach(l=>al.push(['w',`${esc(c.nombre)}: «${esc(l.nombre)}» bajo el precio suelo sin motivo apuntado`,'#clientes'])));
-  if(pc>85)al.push(['r',`Capacidad al ${pc} %: los servicios mensuales ya ocupan ${num(H)} de ${num(cap)} h facturables`,'#servicios']);
+  if(pc>85)al.push(['r',`Capacidad al ${pc} %: ya van ${num(HU)} de ${num(cap)} h facturables este mes`,'#horas']);
+  if(HP)al.push(['g',`${hrs(HP)} h facturables sin facturar (${chf(HP*ventaH())}): pásalas a factura`,'#horas']);
   const toGen=S.clients.filter(c=>c.estado==='Activo'&&(c.lineas||[]).some(isRec)&&!S.invoices.some(i=>i.auto===c.id+'-'+m)).length;
   if(toGen)al.push(['g',`${toGen} cliente(s) con cuota mensual sin factura de ${MES[+m.slice(5)-1]}: pulsa «Generar facturas del mes»`,'#facturas']);
   const fm=vals[5];
@@ -344,7 +357,7 @@ V.panel=()=>{
    <div class="card"><h2>Facturación de los últimos 6 meses</h2><div class="bars">${months.map((k,i)=>`<div class="bar"><span>${MES[+k.slice(5)-1]} ${k.slice(2,4)}</span><div class="t"><div class="f ${i===5?'cur':''}" style="width:${vals[i]/max*100}%"></div><div class="goal" style="left:${obj/max*100}%"></div></div><span class="v">${chf(vals[i])}</span></div>`).join('')}</div><div class="legend">Línea vertical: objetivo de ${chf(obj)}. Solo facturas enviadas o pagadas, sin IVA.</div></div>
   </div>
   <div class="grid2 even">
-   <div class="card"><h2>Capacidad del mes</h2><div class="fig-n">${num(H)} <span style="font-size:18px">de ${num(cap)} h</span></div><div class="gauge"><i style="width:${Math.min(100,pc)}%;background:var(${pc>85?'--bad':pc>65?'--warn':'--good'})"></i></div><p class="note">Horas que ya consumen las cuotas mensuales activas. Te quedan ${num(Math.max(0,cap-H))} h para proyectos puntuales, prospección no incluida.</p>
+   <div class="card"><h2>Horas del mes</h2><div class="fig-n">${hrs(HR)} <span style="font-size:18px">de ${num(cap)} h registradas</span></div><div class="gauge"><i style="width:${Math.min(100,pc)}%;background:var(${pc>85?'--bad':pc>65?'--warn':'--good'})"></i></div><p class="note">Las cuotas mensuales activas comprometen ${hrs(H)} h. ${HP?`Tienes <b>${hrs(HP)} h facturables sin facturar</b>, ${chf(HP*ventaH())} a ${ventaH()} CHF/h. `:''}<a href="#horas">Registrar horas</a></p>
    </div><div class="card"><h2>Avisos</h2><ul class="alerts">${al.length?al.map(a=>`<li><span class="dot ${a[0]}"></span><a href="${a[2]}">${a[1]}</a></li>`).join(''):'<li><span class="dot g"></span>Todo al día.</li>'}</ul></div>
   </div>
   <div class="card"><h2>Próximas acciones comerciales</h2>${(()=>{const l=S.clients.filter(c=>c.proxFecha&&c.estado!=='Perdido').sort((a,b)=>a.proxFecha.localeCompare(b.proxFecha)).slice(0,6);return l.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Fecha</th><th>Cliente</th><th>Acción</th><th>Estado</th></tr></thead><tbody>${l.map(c=>`<tr class="click" data-cli="${esc(c.id)}"><td style="white-space:nowrap" class="${c.proxFecha<now?'dn':''}">${fd(c.proxFecha)}</td><td>${esc(c.nombre)}</td><td>${esc(c.proxAccion)}</td><td><span class="chip">${esc(c.estado)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Sin acciones programadas. Añade una «próxima acción» en la ficha de cada cliente.</p>'})()}</div></div>`;
@@ -366,12 +379,12 @@ const socials=c=>!NET.some(n=>c.redes?.[n[0]])?'':`<span class="soc">${NET.filte
 
 V.servicios=()=>{
   const rows=[...S.services].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
-  return head('Servicios y <em>precios</em>',`Precio calculado = horas × ${rate()} CHF + costes externos + ${st().margen} % de margen, redondeado a 10. El suelo es tu coste real (${rateRaw().toFixed(1)} CHF/h, sin margen): por debajo pierdes dinero.`,`<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
+  return head('Servicios y <em>precios</em>',`Vendes por hora: <b>${ventaH()} CHF/h</b>. Precio = horas × ${ventaH()} CHF + costes externos con ${st().margen} % de margen, redondeado a 10. El suelo es tu coste real (${rateRaw().toFixed(1)} CHF/h): por debajo pierdes dinero.`,`<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
   `<div class="card calc" style="margin-bottom:22px"><div class="f"><div><label for="ch">Horas estimadas</label><input id="ch" type="number" step="0.5" min="0" value="10"></div><div><label for="ce">Costes externos (CHF)</label><input id="ce" type="number" min="0" value="0"></div><p class="note w" style="margin:0">Suma preparación, ejecución, montaje, correcciones, entrega y desplazamientos.</p></div><div class="res" id="cres"></div></div>
-  <p class="why"><b>Cómo leer la tabla.</b> «Recomendado» es el precio de lista que te propongo: nunca por debajo del suelo en proyectos sueltos, y en las puestas en marcha IRIS algo por debajo, compensado por el compromiso de 3 a 6 meses. «CHF/h real» es lo que ganas por hora con el precio que cobrabas.</p>
-  ${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Suelo</th><th class="n">Calculado</th><th class="n">Cobrado</th><th class="n">CHF/h real</th><th class="n">Recomendado</th></tr></thead><tbody>${rows.map(s=>{const sl=sueloP(s.horas,s.externos),eh=s.cobrado?s.cobrado/s.horas:null;return `<tr class="click" data-svc="${esc(s.id)}"><td><b>${esc(s.nombre)}</b><br><small class="note">${esc(s.cat)}</small></td><td>${esc(s.unidad)}</td><td class="n">${String(s.horas).replace('.',',')}</td><td class="n">${num(sl)}</td><td class="n">${num(calcP(s.horas,s.externos))}</td><td class="n">${s.cobrado?num(s.cobrado):'—'}</td><td class="n ${eh==null?'':eh<rateRaw()*.8?'dn':eh<rateRaw()?'wn':'up'}">${eh==null?'—':Math.round(eh)}</td><td class="n"><b>${num(s.rec||calcP(s.horas,s.externos))}</b>${(s.rec||0)<sl?' <span class="chip b">compromiso</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (27 servicios)</button></div>`}`;
+  <p class="why"><b>Cómo usar las horas.</b> Para un proyecto cerrado, presupuesta las horas estimadas como precio fijo: el cliente sabe lo que paga. Para trabajo abierto, cambios fuera del presupuesto y horas extra, regístralas en <a href="#horas">Horas</a> y factúralas a ${ventaH()} CHF/h. «Antes» y «CHF/h antes» muestran lo que cobrabas y lo que ganabas por hora con ese precio.</p>
+  ${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Suelo</th><th class="n">Precio</th><th class="n">Antes</th><th class="n">CHF/h antes</th></tr></thead><tbody>${rows.map(s=>{const sl=sueloP(s.horas,s.externos),eh=s.cobrado?s.cobrado/s.horas:null;return `<tr class="click" data-svc="${esc(s.id)}"><td><b>${esc(s.nombre)}</b><br><small class="note">${esc(s.cat)}</small></td><td>${esc(s.unidad)}</td><td class="n">${String(s.horas).replace('.',',')}</td><td class="n">${num(sl)}</td><td class="n"><b>${num(calcP(s.horas,s.externos))}</b></td><td class="n">${s.cobrado?num(s.cobrado):'—'}</td><td class="n ${eh==null?'':eh<rateRaw()*.8?'dn':eh<rateRaw()?'wn':'up'}">${eh==null?'—':Math.round(eh)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (27 servicios)</button></div>`}`;
 };
-function calcRes(){const h=+($('#ch')?.value||0),e=+($('#ce')?.value||0),c=calcP(h,e),s=sueloP(h,e),min=+st().minimo;const r=$('#cres');if(!r)return;r.innerHTML=`<div><div class="note">Suelo</div><div class="fig-n">${num(s)}</div><div class="note">cubre tus costes</div></div><div><div class="note">Precio calculado</div><div class="fig-n" style="color:var(--bz)">${num(c)}</div><div class="note">con ${st().margen} % de margen</div></div><div><div class="note">Con IVA ${st().tva} %</div><div class="fig-n">${num(Math.round(c*(1+st().tva/100)))}</div><div class="note ${c<min?'dn':''}">${c<min?'bajo el mínimo de '+chf(min)+': véndelo como añadido':'precio para el devis, sin IVA'}</div></div>`}
+function calcRes(){const h=+($('#ch')?.value||0),e=+($('#ce')?.value||0),c=calcP(h,e),s=sueloP(h,e),min=+st().minimo;const r=$('#cres');if(!r)return;r.innerHTML=`<div><div class="note">Suelo</div><div class="fig-n">${num(s)}</div><div class="note">cubre tus costes</div></div><div><div class="note">Precio</div><div class="fig-n" style="color:var(--bz)">${num(c)}</div><div class="note">${hrs(h)} h × ${ventaH()} CHF/h</div></div><div><div class="note">Con IVA ${st().tva} %</div><div class="fig-n">${num(Math.round(c*(1+st().tva/100)))}</div><div class="note ${c<min?'dn':''}">${c<min?'bajo el mínimo de '+chf(min)+': véndelo como añadido':'precio para el devis, sin IVA'}</div></div>`}
 
 V.facturas=()=>{
   const l=[...S.invoices].sort((a,b)=>(b.num||'').localeCompare(a.num||''));
@@ -395,11 +408,36 @@ V.equipo=()=>{
   `<p class="why" style="margin-top:18px"><b>Regla para subcontratar.</b> Lo que pagas al freelance entra como coste externo del servicio, y el margen del ${st().margen} % se aplica encima. Si un freelance cobra ${chf(60)}/h y trabaja 10 h, el servicio no puede bajar de ${chf(calcP(0,600))} aunque tú no toques el proyecto.</p>`;
 };
 
+V.horas=()=>{
+  const m=ym(today()),mes=S.horas.filter(h=>ym(h.fecha)===m),pend=hPend(),HP=sumH(pend),HR=sumH(mes),HF=sumH(mes.filter(h=>h.facturable));
+  const last=dState?.hq||{},cl=S.clients.filter(c=>c.estado!=='Perdido').sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const byC={};S.horas.forEach(h=>{if(!h.clientId)return;const b=byC[h.clientId]||={mes:0,pend:0};if(ym(h.fecha)===m)b.mes+=+h.horas||0;if(h.facturable&&!billed(h))b.pend+=+h.horas||0});
+  S.clients.filter(c=>c.estado==='Activo'&&(c.lineas||[]).some(isRec)).forEach(c=>byC[c.id]||={mes:0,pend:0});
+  const rows=Object.entries(byC).map(([id,b])=>{const c=cli(id),est=(c?.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.horas||0),0);return{id,c,est,...b}}).filter(r=>r.c).sort((a,b)=>b.pend-a.pend||b.mes-a.mes);
+  const recent=[...S.horas].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.t||0)-(a.t||0)).slice(0,40);
+  return head('Horas <em>trabajadas</em>',`Apunta cada bloque de trabajo. Las horas facturables se pasan a factura a ${ventaH()} CHF/h con un clic; las de las cuotas mensuales te dicen si el precio sigue siendo justo.`)+
+  `<div class="card" style="margin-bottom:22px"><h2>Registrar horas</h2><div class="hq">
+   <div><label for="hq-fecha">Fecha</label><input id="hq-fecha" type="date" value="${esc(last.fecha||today())}"></div>
+   <div><label for="hq-cli">Cliente</label><select id="hq-cli"><option value="">Interno (prospección, gestión)</option>${cl.map(c=>`<option value="${esc(c.id)}" ${c.id===last.clientId?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+   <div><label for="hq-per">Persona</label><select id="hq-per">${equipo().map(p=>`<option ${p===last.persona?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+   <div><label for="hq-h">Horas</label><input id="hq-h" type="number" inputmode="decimal" step="0.25" min="0" placeholder="1,5"></div>
+   <div class="w2"><label for="hq-t">Tarea</label><input id="hq-t" placeholder="Montaje del vídeo, cambios en la web…"></div>
+   <div><label for="hq-fac">¿Se factura aparte?</label><select id="hq-fac"><option value="1">Sí, ${ventaH()} CHF/h</option><option value="0" ${last.facturable===false?'selected':''}>No, incluida</option></select></div>
+   <div><button class="btn pri" data-a="addh" style="width:100%">Añadir</button></div></div></div>
+  <div class="kpis">
+   <div class="kpi"><div class="l">Horas este mes</div><div class="fig-n">${hrs(HR)}</div><div class="d">de ${num(capMes())} h de capacidad</div></div>
+   <div class="kpi"><div class="l">Facturables este mes</div><div class="fig-n">${hrs(HF)}</div><div class="d ${HR&&HF/HR<.6?'wn':'up'}">${HR?Math.round(HF/HR*100):0} % de lo trabajado</div></div>
+   <div class="kpi"><div class="l">Por facturar</div><div class="fig-n">${num(HP*ventaH())}</div><div class="d">${hrs(HP)} h · CHF sin IVA</div></div>
+   <div class="kpi"><div class="l">Tarifa de venta</div><div class="fig-n">${ventaH()}</div><div class="d">CHF/h · coste ${rateRaw().toFixed(1)}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:22px"><h2>Por cliente</h2>${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Cliente</th><th class="n">Cuota: h estimadas/mes</th><th class="n">Real este mes</th><th class="n">Sin facturar</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.c.nombre)}</b></td><td class="n">${r.est?hrs(r.est):'—'}</td><td class="n ${r.est&&r.mes>r.est?'dn':''}">${hrs(r.mes)}${r.est&&r.mes>r.est?' <span class="chip">pasado</span>':''}</td><td class="n">${r.pend?`${hrs(r.pend)} h · ${chf(r.pend*ventaH())}`:'—'}</td><td class="n">${r.pend?`<button class="btn sm pri" data-a="facth" data-c="${esc(r.id)}">Facturar</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="note">Si un cliente con cuota pasa sus horas estimadas varios meses seguidos, sube la cuota o factura el exceso.</p>`:'<p class="note">Aún no hay horas registradas.</p>'}</div>
+  <div class="card"><h2>Últimos registros</h2>${recent.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Fecha</th><th>Cliente</th><th>Persona</th><th>Tarea</th><th class="n">Horas</th><th>Estado</th><th></th></tr></thead><tbody>${recent.map(h=>`<tr><td style="white-space:nowrap">${fd(h.fecha)}</td><td>${esc(cli(h.clientId)?.nombre||'Interno')}</td><td>${esc(h.persona)}</td><td>${esc(h.tarea)}</td><td class="n">${hrs(h.horas)}</td><td>${billed(h)?'<span class="chip">facturada</span>':h.facturable&&h.clientId?'<span class="chip b">por facturar</span>':'<span class="chip">no facturable</span>'}</td><td class="n">${billed(h)?'':`<button class="btn sm del" data-a="delh" data-h="${esc(h.id)}" aria-label="Borrar registro">×</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Los registros aparecerán aquí.</p>'}</div>`;
+};
 V.ajustes=()=>{const s=st();return head('Tarifa y <em>ajustes</em>','Tu tarifa sale de tus costes reales. Cambia una cifra y todo el CRM se recalcula.')+
   `<div class="grid2"><div class="card"><h2>Cálculo de la tarifa</h2><div class="f" id="setf">
-  ${[['ingreso','A. Ingreso deseado al mes'],['cargas','B. Cargas sociales al mes'],['fijos','C. Gastos fijos al mes'],['horasAnio','D. Horas facturables al año'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Tarifa fija (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
-  <p class="note" style="margin-top:12px">(${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → tarifa usada <b>${rate()} CHF/h</b>. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
-  <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
+  ${[['ingreso','A. Ingreso deseado al mes'],['cargas','B. Cargas sociales al mes'],['fijos','C. Gastos fijos al mes'],['horasAnio','D. Horas facturables al año'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Coste por hora fijo (0 = automático)'],['venta','Tarifa de venta por hora (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">(${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → coste redondeado <b>${rate()} CHF/h</b> + ${s.margen} % de margen = <b>tarifa de venta ${ventaH()} CHF/h</b>, la que ve el cliente. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
+  <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN'],['equipo','Equipo (nombres separados por comas)','w']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
   <div><label for="s-tva">IVA (%)</label><input id="s-tva" data-s="tva" type="number" step="0.1" value="${esc(s.tva)}"></div><div><label for="s-tvaOn">¿Inscrito en el IVA?</label><select id="s-tvaOn" data-s="tvaOn"><option value="false" ${!s.tvaOn?'selected':''}>No</option><option value="true" ${s.tvaOn?'selected':''}>Sí, facturar con IVA</option></select></div></div>
   <p class="note">En Suiza la inscripción es obligatoria al superar 100 000 CHF de cifra de negocio anual. Tu objetivo (${chf(coste()*12)}) la supera: confírmalo con tu contable.</p></div></div>
   <div class="card"><h2>Copia de seguridad</h2><p class="note">${db?'Tus datos se guardan en la nube de este artefacto y te siguen en todos tus dispositivos.':'Tus datos se guardan solo en este navegador. Descarga una copia con regularidad.'}</p><div class="acts"><button class="btn" data-a="export">Descargar copia (JSON)</button><button class="btn" data-a="copyjson">Copiar JSON</button><button class="btn" data-a="import">Importar copia</button></div></div>`};
@@ -413,7 +451,7 @@ const val=id=>$('#'+id)?.value??'';
 function cliForm(c){
   c=c?JSON.parse(JSON.stringify(c)):{id:uid(),estado:'Prospecto',lineas:[],redes:{},meses:3,creado:today()};
   dState={c};
-  const svcOpts=[['','Añadir servicio del catálogo…'],...S.services.map(s=>[s.id,`${s.nombre} · ${num(s.rec||calcP(s.horas,s.externos))}${s.unidad==='mes'?'/mes':''}`])];
+  const svcOpts=[['','Añadir servicio del catálogo…'],...S.services.map(s=>[s.id,`${s.nombre} · ${hrs(s.horas)} h · ${num(calcP(s.horas,s.externos))}${s.unidad==='mes'?'/mes':''}`])];
   const inv=S.invoices.filter(i=>i.clientId===c.id),fact=inv.filter(i=>i.estado!=='borrador').reduce((a,i)=>a+invTot(i).ht,0);
   const fcost=S.contracts.filter(k=>k.tipo==='freelance'&&k.cliente===c.id).reduce((a,k)=>a+(+k.importe||0),0);
   openDlg(esc(c.nombre||'Nuevo cliente'),`<div class="f">
@@ -434,7 +472,7 @@ function cliForm(c){
 }
 function drawLines(){
   const c=dState.c,box=$('#lines');if(!box)return;
-  box.innerHTML=(c.lineas||[]).map((l,i)=>{const s=svc(l.sid),sl=s?sueloP(l.horas??s.horas,s.externos):0,low=s&&+l.precio<sl;return `<div class="ln"><div><b>${esc(l.nombre)}</b><small class="${low?'wn':'note'}">${isRec(l)?'mensual':'forfait'} · suelo ${chf(sl)}${low?' · por debajo: apunta el motivo':''}</small>${low?`<input data-lm="${i}" placeholder="Motivo: cliente piloto, caso de estudio, volumen…" value="${esc(l.motivo)}" style="margin-top:6px">`:''}</div><input data-lp="${i}" type="number" value="${esc(l.precio)}" aria-label="Precio"><button class="btn sm del" data-ld="${i}" aria-label="Quitar">×</button></div>`}).join('')||'<p class="note">Sin servicios todavía.</p>';
+  box.innerHTML=(c.lineas||[]).map((l,i)=>{const s=svc(l.sid),sl=s?sueloP(l.horas??s.horas,s.externos):0,low=s&&+l.precio<sl;return `<div class="ln"><div><b>${esc(l.nombre)}</b><small class="${low?'wn':'note'}">${isRec(l)?'mensual':'forfait'} · suelo ${chf(sl)}${low?' · por debajo: apunta el motivo':''}</small>${low?`<input data-lm="${i}" placeholder="Motivo: cliente piloto, caso de estudio, volumen…" value="${esc(l.motivo)}" style="margin-top:6px">`:''}</div><label><input data-lh="${i}" type="number" step="0.5" min="0" value="${esc(l.horas??s?.horas??'')}" aria-label="Horas"><span class="u">horas</span></label><label><input data-lp="${i}" type="number" value="${esc(l.precio)}" aria-label="Precio"><span class="u">CHF</span></label><button class="btn sm del" data-ld="${i}" aria-label="Quitar">×</button></div>`}).join('')||'<p class="note">Sin servicios todavía.</p>';
   const one=(c.lineas||[]).filter(l=>!isRec(l)).reduce((a,l)=>a+(+l.precio||0),0),rec=(c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0);
   $('#ltot').innerHTML=`Puntual: <b>${chf(one)}</b> · Mensual: <b>${chf(rec)}</b> · Con IVA ${st().tvaOn?'incluido en factura':'(no aplicado)'}`;
 }
@@ -442,9 +480,9 @@ function readCli(){const c=dState.c;Object.assign(c,{nombre:val('c-nombre').trim
 
 function svcForm(s){
   s=s?{...s}:{id:uid(),cat:'Sitio web',unidad:'forfait',horas:5,externos:0};dState={s};
-  openDlg(esc(s.nombre||'Nuevo servicio'),`<div class="f">${fld('v-nombre','Nombre',s.nombre,'text','w')}${fld('v-cat','Categoría',s.cat,'select','',CATS)}${fld('v-unidad','Unidad',s.unidad,'select','',[['forfait','Forfait (una vez)'],['mes','Mensual'],['año','Anual']])}${fld('v-horas','Horas estimadas',s.horas,'number')}${fld('v-ext','Costes externos (CHF)',s.externos,'number')}${fld('v-cob','Precio cobrado hasta ahora',s.cobrado??'','number')}${fld('v-rec','Precio de lista (recomendado)',s.rec??'','number')}<p class="note w" id="vcalc" style="margin:0"></p>${fld('v-inc','Incluye',s.inc,'area','w')}${fld('v-no','No incluye',s.noinc,'area','w')}</div>`,`${S.services.some(x=>x.id===s.id)?'<button class="btn del sp" data-x="delsvc">Eliminar</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savesvc">Guardar</button>`);vcalc();
+  openDlg(esc(s.nombre||'Nuevo servicio'),`<div class="f">${fld('v-nombre','Nombre',s.nombre,'text','w')}${fld('v-cat','Categoría',s.cat,'select','',CATS)}${fld('v-unidad','Unidad',s.unidad,'select','',[['forfait','Forfait (una vez)'],['mes','Mensual'],['año','Anual']])}${fld('v-horas','Horas estimadas',s.horas,'number')}${fld('v-ext','Costes externos (CHF)',s.externos,'number')}${fld('v-cob','Precio cobrado hasta ahora',s.cobrado??'','number')}<p class="note w" id="vcalc" style="margin:0"></p>${fld('v-inc','Incluye',s.inc,'area','w')}${fld('v-no','No incluye',s.noinc,'area','w')}</div>`,`${S.services.some(x=>x.id===s.id)?'<button class="btn del sp" data-x="delsvc">Eliminar</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savesvc">Guardar</button>`);vcalc();
 }
-function vcalc(){const h=+val('v-horas'),e=+val('v-ext');const p=$('#vcalc');if(p)p.innerHTML=`Suelo <b>${chf(sueloP(h,e))}</b> · calculado <b>${chf(calcP(h,e))}</b>. Deja el precio de lista vacío para usar el calculado.`}
+function vcalc(){const h=+val('v-horas'),e=+val('v-ext');const p=$('#vcalc');if(p)p.innerHTML=`Precio: <b>${chf(calcP(h,e))}</b> (${hrs(h)} h × ${ventaH()} CHF/h${e?' + externos':''}) · suelo ${chf(sueloP(h,e))}.`}
 
 function invForm(i){
   i=JSON.parse(JSON.stringify(i));dState={i};
@@ -457,7 +495,7 @@ function drawIL(){const i=dState.i;$('#ilines').innerHTML=(i.lineas||[]).map((l,
 function readInv(){const i=dState.i;Object.assign(i,{clientId:val('i-cli'),estado:val('i-estado'),fecha:val('i-fecha'),vence:val('i-vence'),tva:val('i-tva')==='true',pagada:val('i-pag'),nota:val('i-nota')});if(i.estado==='pagada'&&!i.pagada)i.pagada=today();return i}
 function invDoc(i,logoSrc){const c=cli(i.clientId)||{},s=st(),t=invTot(i);return `<div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap"><div><img src="${logoSrc||'img/logo.png'}" alt="${esc(s.empresa)}" style="width:200px;height:auto;display:block;margin-bottom:8px"><div style="color:#5B6676;font-size:13px">${esc(s.titular)}<br>${esc(s.direccion)}<br>${esc(s.email)} ${esc(s.tel)}${s.ide?'<br>'+esc(s.ide)+(s.tvaOn?' TVA':''):''}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:26px;letter-spacing:-.03em">Fac<span style="font-family:Newsreader,serif;font-style:italic;font-weight:500;color:#F26A2B">ture</span></div><div>N° ${esc(i.num)}<br>Date : ${frD(i.fecha)}<br>Échéance : ${frD(i.vence)}</div></div></div>
   <div style="margin:22px 0;padding:12px 14px;background:#F3EFE7;border-radius:6px"><b>${esc(c.nombre||'')}</b><br>${esc(c.contacto||'')}<br>${esc(c.dir||c.ciudad||'')}</div>
-  <table style="width:100%;border-collapse:collapse"><tr style="border-bottom:2px solid #0F1B2A;text-align:left;font-size:13px;color:#5B6676"><th style="padding:6px 4px">Désignation</th><th style="text-align:right">Qté</th><th style="text-align:right">Prix CHF</th><th style="text-align:right">Total CHF</th></tr>${(i.lineas||[]).map(l=>`<tr style="border-bottom:1px solid #E3DDD1"><td style="padding:7px 4px">${esc(l.desc)}</td><td style="text-align:right">${esc(l.qty)}</td><td style="text-align:right;white-space:nowrap">${num(l.precio)}.–</td><td style="text-align:right;white-space:nowrap">${num(l.qty*l.precio)}.–</td></tr>`).join('')}
+  <table style="width:100%;border-collapse:collapse"><tr style="border-bottom:2px solid #0F1B2A;text-align:left;font-size:13px;color:#5B6676"><th style="padding:6px 4px">Désignation</th><th style="text-align:right">Qté</th><th style="text-align:right">Prix CHF</th><th style="text-align:right">Total CHF</th></tr>${(i.lineas||[]).map(l=>`<tr style="border-bottom:1px solid #E3DDD1"><td style="padding:7px 4px">${esc(l.desc)}</td><td style="text-align:right;white-space:nowrap">${esc(String(l.qty).replace('.',','))}${l.u?' '+esc(l.u):''}</td><td style="text-align:right;white-space:nowrap">${num(l.precio)}.–</td><td style="text-align:right;white-space:nowrap">${num(l.qty*l.precio)}.–</td></tr>`).join('')}
   <tr><td colspan="3" style="text-align:right;padding:8px 4px">Sous-total HT</td><td style="text-align:right;white-space:nowrap">${t.ht.toFixed(2)}</td></tr>${i.tva?`<tr><td colspan="3" style="text-align:right;padding:4px">TVA ${s.tva} %</td><td style="text-align:right">${t.tva.toFixed(2)}</td></tr>`:''}<tr style="font-weight:600;border-top:2px solid #0F1B2A"><td colspan="3" style="text-align:right;padding:8px 4px">Total ${i.tva?'TTC':''} CHF</td><td style="text-align:right;white-space:nowrap">${t.ttc.toFixed(2)}</td></tr></table>
   <p style="font-size:13px;color:#5B6676;margin-top:20px">${i.tva?'':'Montants hors TVA (non assujetti). '}Payable à ${s.plazo} jours net${s.iban?', sur le compte IBAN '+esc(s.iban)+' ('+esc(s.titular)+')':''}. Merci de mentionner le n° ${esc(i.num)}.${i.nota?'<br>'+esc(i.nota):''}</p>`}
 const frD=s=>{const d=pd(s);return d?d.getDate()+' '+MESFR[d.getMonth()]+' '+d.getFullYear():''};
@@ -555,6 +593,9 @@ document.addEventListener('click',e=>{
   if(a==='newcli')cliForm();if(a==='newsvc')svcForm();if(a==='newfl')flForm();if(a==='gen')genMonth();
   if(a==='newinv'){const i=newInv('',[{desc:'',qty:1,precio:0}]);invForm(i)}
   if(a==='newctr-c')ctrForm();if(a==='newctr-f')ctrForm({id:uid(),tipo:'freelance',estado:'borrador',period:'único',inicio:today()});
+  if(a==='addh'){const h=+String(val('hq-h')).replace(',','.');if(!(h>0))return toast('Indica las horas');const e={id:uid(),t:Date.now(),fecha:val('hq-fecha')||today(),clientId:val('hq-cli'),persona:val('hq-per'),horas:h,tarea:val('hq-t').trim(),facturable:val('hq-fac')==='1'};dState={...(dState||{}),hq:{fecha:e.fecha,clientId:e.clientId,persona:e.persona,facturable:e.facturable}};put('horas',e);toast(hrs(h)+' h registradas');setTimeout(()=>$('#hq-h')?.focus(),0)}
+  if(a==='delh')remove('horas',e.target.closest('[data-h]').dataset.h);
+  if(a==='facth'){const cid=e.target.closest('[data-c]').dataset.c,ps=hPend().filter(h=>h.clientId===cid).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||''));if(!ps.length)return;const v=ventaH(),inv=newInv(cid,ps.map(h=>({desc:`${h.tarea||'Travail'} – ${fd(h.fecha)}${h.persona?' ('+h.persona+')':''}`,qty:+h.horas,u:'h',precio:v})));put('invoices',inv);ps.forEach(h=>put('horas',{...h,invoiceId:inv.id}));invForm(inv);toast('Factura en borrador creada con '+hrs(sumH(ps))+' h')}
   if(a==='importcat'){BASE.forEach(s=>put('services',{...s}));toast('Catálogo importado')}
   if(a==='export')save('jo-crm-copia-'+today()+'.json',JSON.stringify(S,null,1));if(a==='copyjson')copy(JSON.stringify(S));
   if(a==='import')openDlg('Importar copia','<label for="imp" class="note">Pega aquí el JSON de una copia o elige el archivo.</label><textarea id="imp" style="min-height:200px"></textarea><input type="file" id="impf" accept=".json" style="margin-top:10px">','<button class="btn pri" data-x="doimp">Importar (añade y reemplaza por id)</button>');
@@ -571,7 +612,7 @@ dlg.addEventListener('click',e=>{
   if(x==='delcli'){remove('clients',D.c.id);dlg.close()}
   if(x==='inv-full'||x==='inv-half'){const c=readCli();put('clients',c);const ls=(c.lineas||[]).filter(l=>!isRec(l));if(!ls.length)return toast('Este cliente no tiene servicios puntuales');const pc=x==='inv-half'?+st().acompte/100:1;invForm(newInv(c.id,ls.map(l=>({desc:(pc<1?'Acompte '+Math.round(pc*100)+' % – ':'')+l.nombre,qty:1,precio:r10(l.precio*pc)}))))}
   if(x==='ctr-cli'){const c=readCli();put('clients',c);const one=(c.lineas||[]).filter(l=>!isRec(l)).reduce((a,l)=>a+(+l.precio||0),0),rec=(c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0);ctrForm({id:uid(),tipo:'cliente',parte:c.id,titulo:(c.lineas||[]).map(l=>l.nombre.split(':')[0].split('(')[0].trim()).filter((v,i,a)=>a.indexOf(v)===i).join(' + ')||'Prestation',importe:rec||one,period:rec?'mensual':'único',meses:c.meses||3,pago:c.pago,estado:'borrador',inicio:today()})}
-  if(x==='savesvc'){const s=D.s;Object.assign(s,{nombre:val('v-nombre').trim()||'Servicio',cat:val('v-cat'),unidad:val('v-unidad'),horas:+val('v-horas')||0,externos:+val('v-ext')||0,cobrado:val('v-cob')?+val('v-cob'):null,rec:val('v-rec')?+val('v-rec'):null,inc:val('v-inc'),noinc:val('v-no')});put('services',s);dlg.close()}
+  if(x==='savesvc'){const s=D.s;Object.assign(s,{nombre:val('v-nombre').trim()||'Servicio',cat:val('v-cat'),unidad:val('v-unidad'),horas:+val('v-horas')||0,externos:+val('v-ext')||0,cobrado:val('v-cob')?+val('v-cob'):null,inc:val('v-inc'),noinc:val('v-no')});put('services',s);dlg.close()}
   if(x==='delsvc'){remove('services',D.s.id);dlg.close()}
   if(x==='iadd'){readInv();D.i.lineas.push({desc:'',qty:1,precio:0});drawIL()}
   if(x==='saveinv'){put('invoices',readInv());dlg.close();toast('Factura guardada')}
@@ -588,18 +629,19 @@ dlg.addEventListener('click',e=>{
 });
 dlg.addEventListener('input',e=>{const t=e.target,D=dState;
   if(t.dataset.lp!=null){D.c.lineas[+t.dataset.lp].precio=+t.value||0;clearTimeout(drawLines.t);drawLines.t=setTimeout(()=>{const ae=document.activeElement?.dataset?.lp;drawLines();if(ae!=null){const n=dlg.querySelector(`[data-lp="${ae}"]`);n?.focus()}},700)}
+  if(t.dataset.lh!=null){const l=D.c.lineas[+t.dataset.lh],s=svc(l.sid);l.horas=+t.value||0;l.precio=calcP(l.horas,s?.externos||0);const pi=dlg.querySelector(`[data-lp="${t.dataset.lh}"]`);if(pi)pi.value=l.precio;clearTimeout(drawLines.t);drawLines.t=setTimeout(()=>{const ae=document.activeElement?.dataset?.lh;drawLines();if(ae!=null){const n=dlg.querySelector(`[data-lh="${ae}"]`);n?.focus()}},900)}
   if(t.dataset.lm!=null)D.c.lineas[+t.dataset.lm].motivo=t.value;
   if(t.dataset.id!=null)D.i.lineas[+t.dataset.id].desc=t.value;if(t.dataset.iq!=null)D.i.lineas[+t.dataset.iq].qty=+t.value||0;if(t.dataset.ip!=null)D.i.lineas[+t.dataset.ip].precio=+t.value||0;
   if(D?.i&&$('#iprev')){readInv();$('#iprev').innerHTML=invDoc(D.i)}
   if(t.id==='v-horas'||t.id==='v-ext')vcalc();if(t.id?.startsWith('k-'))kprev();
 });
 dlg.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='addsvc'&&t.value){const s=svc(t.value);dState.c.lineas.push({sid:s.id,nombre:s.nombre,unidad:s.unidad,horas:s.horas,precio:s.rec||calcP(s.horas,s.externos),motivo:''});t.value='';drawLines()}
+  if(t.id==='addsvc'&&t.value){const s=svc(t.value);dState.c.lineas.push({sid:s.id,nombre:s.nombre,unidad:s.unidad,horas:s.horas,precio:calcP(s.horas,s.externos),motivo:''});t.value='';drawLines()}
   if(t.id==='impf'&&t.files[0])t.files[0].text().then(x=>{$('#imp').value=x});
   if(t.id?.startsWith('k-'))kprev();
 });
 $('#main').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){cFilter=t.value;render()}if(t.id==='ch'||t.id==='ce')calcRes()});
-$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='cmode'){cMode=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='hq-cli'){const c=cli(t.value);$('#hq-fac').value=!t.value||(c?.lineas||[]).some(isRec)&&!(c.lineas||[]).some(l=>!isRec(l))?'0':'1'}if(t.id==='cmode'){cMode=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
 let drag=null;
 $('#main').addEventListener('dragstart',e=>{const c=e.target.closest('.cc');if(c){drag=c.dataset.cli;e.dataTransfer.effectAllowed='move'}});
 $('#main').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
