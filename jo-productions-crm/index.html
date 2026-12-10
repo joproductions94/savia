@@ -7,7 +7,7 @@
 <link rel="icon" href="img/ring.png">
 <link rel="apple-touch-icon" href="img/ring.png">
 <title>jo.productions CRM</title>
-<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios a precio por hora, registro de horas trabajadas que se convierten en factura, facturas con IVA suiza, contratos de clientes y de freelance. Fondo marfil, estructura azul noche y acentos naranja, con un anillo de progreso hacia el objetivo mensual, tablero tipo kanban para el embudo de ventas y barra de pestañas inferior en el móvil.">
+<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios a precio por hora sincronizado con Notion, registro de horas trabajadas que se convierten en factura, facturas con IVA suiza, contratos de clientes y de freelance. Fondo marfil, estructura azul noche y acentos naranja, con un anillo de progreso hacia el objetivo mensual, tablero tipo kanban para el embudo de ventas y barra de pestañas inferior en el móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&family=Newsreader:ital,opsz,wght@1,6..72,500&display=swap" rel="stylesheet">
 <style>
@@ -232,8 +232,8 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
-const CATS=['Sitio web','Vídeo','Foto','Redes sociales','Publicidad','Automatización','IRIS'];
-const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50};
+const CATS=['Sitio web','Vídeo','Foto','Redes sociales','Publicidad','Automatización','IRIS','Por horas'];
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e'};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
 ['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
@@ -370,7 +370,7 @@ V.clientes=()=>{
   const body=!S.clients.length?`<div class="empty">Aún no hay clientes.<br><button class="btn pri" data-a="newcli">Añadir el primero</button></div>`:cMode==='board'?
    `<div class="board">${ESTADOS.map(e=>{const l=list.filter(c=>c.estado===e);return `<div class="col" data-col="${e}"><h3>${e}<span>${l.length}</span></h3>${l.map(card).join('')}</div>`}).join('')}</div><p class="note">Arrastra una tarjeta para cambiar su estado. El valor suma los forfaits más ${'las cuotas mensuales × meses de compromiso'}.</p>`:
    `<div class="scroll"><table class="tbl stack"><thead><tr><th>Cliente</th><th>Estado</th><th>Ciudad</th><th>Redes</th><th class="n">Mensual</th><th class="n">Valor</th></tr></thead><tbody>${list.map(c=>`<tr class="click" data-cli="${esc(c.id)}"><td><b>${esc(c.nombre)}</b><br><small class="note">${esc(c.contacto||'')}</small></td><td><span class="chip ${c.estado==='Activo'?'g':c.estado==='Perdido'?'r':''}">${esc(c.estado)}</span></td><td>${esc(c.ciudad||'')}</td><td>${socials(c)}</td><td class="n">${chf((c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0))}</td><td class="n">${chf(valCli(c))}</td></tr>`).join('')}</tbody></table></div>`;
-  return head('Clientes <em>en marcha</em>','Del primer contacto a cliente activo: datos, redes sociales, servicios contratados y precio de cada uno.',`<button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
+  return head('Clientes <em>en marcha</em>','Del primer contacto a cliente activo: datos, redes sociales, servicios contratados y precio de cada uno.',`${mcp?'<button class="btn" data-a="n-cli">Traer de Notion</button>':''}<button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
   `<div class="tools"><input id="q" type="search" placeholder="Buscar cliente, ciudad, sector…" value="${esc(cFilter)}"><select id="cmode"><option value="board" ${cMode==='board'?'selected':''}>Embudo</option><option value="list" ${cMode==='list'?'selected':''}>Lista</option></select></div>`+body;
 };
 const NET=[['ig','Instagram','https://instagram.com/'],['fb','Facebook','https://facebook.com/'],['tt','TikTok','https://tiktok.com/@'],['li','LinkedIn',''],['yt','YouTube',''],['web','Web',''],['gmb','Google','']];
@@ -379,7 +379,7 @@ const socials=c=>!NET.some(n=>c.redes?.[n[0]])?'':`<span class="soc">${NET.filte
 
 V.servicios=()=>{
   const rows=[...S.services].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
-  return head('Servicios y <em>precios</em>',`Vendes por hora: <b>${ventaH()} CHF/h</b>. Precio = horas × ${ventaH()} CHF + costes externos con ${st().margen} % de margen, redondeado a 10. El suelo es tu coste real (${rateRaw().toFixed(1)} CHF/h): por debajo pierdes dinero.`,`<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
+  return head('Servicios y <em>precios</em>',`Vendes por hora: <b>${ventaH()} CHF/h</b>. Precio = horas × ${ventaH()} CHF + costes externos con ${st().margen} % de margen, redondeado a 10. El suelo es tu coste real (${rateRaw().toFixed(1)} CHF/h): por debajo pierdes dinero.`,`${mcp?'<button class="btn" data-a="n-cat">Traer de Notion</button>':''}<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
   `<div class="card calc" style="margin-bottom:22px"><div class="f"><div><label for="ch">Horas estimadas</label><input id="ch" type="number" step="0.5" min="0" value="10"></div><div><label for="ce">Costes externos (CHF)</label><input id="ce" type="number" min="0" value="0"></div><p class="note w" style="margin:0">Suma preparación, ejecución, montaje, correcciones, entrega y desplazamientos.</p></div><div class="res" id="cres"></div></div>
   <p class="why"><b>Cómo usar las horas.</b> Para un proyecto cerrado, presupuesta las horas estimadas como precio fijo: el cliente sabe lo que paga. Para trabajo abierto, cambios fuera del presupuesto y horas extra, regístralas en <a href="#horas">Horas</a> y factúralas a ${ventaH()} CHF/h. «Antes» y «CHF/h antes» muestran lo que cobrabas y lo que ganabas por hora con ese precio.</p>
   ${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Suelo</th><th class="n">Precio</th><th class="n">Antes</th><th class="n">CHF/h antes</th></tr></thead><tbody>${rows.map(s=>{const sl=sueloP(s.horas,s.externos),eh=s.cobrado?s.cobrado/s.horas:null;return `<tr class="click" data-svc="${esc(s.id)}"><td><b>${esc(s.nombre)}</b><br><small class="note">${esc(s.cat)}</small></td><td>${esc(s.unidad)}</td><td class="n">${String(s.horas).replace('.',',')}</td><td class="n">${num(sl)}</td><td class="n"><b>${num(calcP(s.horas,s.externos))}</b></td><td class="n">${s.cobrado?num(s.cobrado):'—'}</td><td class="n ${eh==null?'':eh<rateRaw()*.8?'dn':eh<rateRaw()?'wn':'up'}">${eh==null?'—':Math.round(eh)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (27 servicios)</button></div>`}`;
@@ -440,6 +440,9 @@ V.ajustes=()=>{const s=st();return head('Tarifa y <em>ajustes</em>','Tu tarifa s
   <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN'],['equipo','Equipo (nombres separados por comas)','w']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
   <div><label for="s-tva">IVA (%)</label><input id="s-tva" data-s="tva" type="number" step="0.1" value="${esc(s.tva)}"></div><div><label for="s-tvaOn">¿Inscrito en el IVA?</label><select id="s-tvaOn" data-s="tvaOn"><option value="false" ${!s.tvaOn?'selected':''}>No</option><option value="true" ${s.tvaOn?'selected':''}>Sí, facturar con IVA</option></select></div></div>
   <p class="note">En Suiza la inscripción es obligatoria al superar 100 000 CHF de cifra de negocio anual. Tu objetivo (${chf(coste()*12)}) la supera: confírmalo con tu contable.</p></div></div>
+  <div class="card" style="margin-bottom:22px"><h2>Notion</h2><p class="note">Notion es tu base de datos de referencia: los clientes viven en «👥 CRM · Clientes & Prospectos», el catálogo en «Catalogue de prestations» y las facturas en «💰 Finanzas». Desde aquí traes los datos al CRM; al guardar un cliente o una factura enlazados, el cambio vuelve a Notion.</p>
+  <div class="acts"><button class="btn pri" data-a="n-cli">Traer clientes de Notion</button><button class="btn" data-a="n-cat">Traer catálogo de Notion</button></div><p class="note" id="nstat" role="status">${esc(nMsg||(mcp?'Conectado. Pulsa un botón para sincronizar.':'Notion solo funciona con el CRM abierto en claude.ai, con el conector de Notion añadido.'))}</p>
+  <details><summary class="note">Bases de Notion (avanzado)</summary><div class="f">${[['nCli','ID base de clientes'],['nCat','ID catálogo'],['nFin','ID base de facturas']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}</div></details></div>
   <div class="card"><h2>Copia de seguridad</h2><p class="note">${db?'Tus datos se guardan en la nube de este artefacto y te siguen en todos tus dispositivos.':'Tus datos se guardan solo en este navegador. Descarga una copia con regularidad.'}</p><div class="acts"><button class="btn" data-a="export">Descargar copia (JSON)</button><button class="btn" data-a="copyjson">Copiar JSON</button><button class="btn" data-a="import">Importar copia</button></div></div>`};
 
 /* ---------- formularios ---------- */
@@ -455,7 +458,7 @@ function cliForm(c){
   const inv=S.invoices.filter(i=>i.clientId===c.id),fact=inv.filter(i=>i.estado!=='borrador').reduce((a,i)=>a+invTot(i).ht,0);
   const fcost=S.contracts.filter(k=>k.tipo==='freelance'&&k.cliente===c.id).reduce((a,k)=>a+(+k.importe||0),0);
   openDlg(esc(c.nombre||'Nuevo cliente'),`<div class="f">
-   ${fld('c-nombre','Empresa',c.nombre)}${fld('c-estado','Estado',c.estado,'select','',ESTADOS)}
+   ${c.notion?`<p class="note w" style="margin:0">Enlazado con Notion: al guardar se actualiza allí. ${nLink(c.notion)}</p>`:''}${fld('c-nombre','Empresa',c.nombre)}${fld('c-estado','Estado',c.estado,'select','',ESTADOS)}
    ${fld('c-contacto','Persona de contacto',c.contacto)}${fld('c-sector','Sector',c.sector)}
    ${fld('c-email','Correo',c.email,'email')}${fld('c-tel','Teléfono',c.tel,'tel')}
    ${fld('c-ciudad','Ciudad',c.ciudad)}${fld('c-origen','Cómo llegó',c.origen,'select','',['','Recomendación','Instagram','Web','Llamada en frío','Evento','Otro'])}
@@ -467,7 +470,7 @@ function cliForm(c){
    <h3>Seguimiento</h3>${fld('c-pacc','Próxima acción',c.proxAccion)}${fld('c-pfec','Fecha',c.proxFecha,'date')}
    ${fld('c-notas','Notas',c.notas,'area','w')}
    ${S.clients.some(x=>x.id===c.id)?`<h3>Rentabilidad</h3><p class="w" style="margin:0">Facturado: <b>${chf(fact)}</b> en ${inv.length} factura(s). Coste freelance asociado: <b>${chf(fcost)}</b>. Margen bruto: <b class="${fact-fcost<0?'dn':'up'}">${chf(fact-fcost)}</b>.</p>`:''}
-  </div>`,`${S.clients.some(x=>x.id===c.id)?'<button class="btn del sp" data-x="delcli">Eliminar</button><button class="btn" data-x="inv-full">Factura completa</button><button class="btn" data-x="inv-half">Factura de anticipo</button><button class="btn" data-x="ctr-cli">Contrato</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savecli">Guardar</button>`);
+  </div>`,`${S.clients.some(x=>x.id===c.id)?'<button class="btn del sp" data-x="delcli">Eliminar</button>'+(mcp&&!c.notion?'<button class="btn" data-x="n-cli">Crear en Notion</button>':'')+'<button class="btn" data-x="inv-full">Factura completa</button><button class="btn" data-x="inv-half">Factura de anticipo</button><button class="btn" data-x="ctr-cli">Contrato</button>':'<span class="sp"></span>'+(mcp?'<button class="btn" data-x="n-cli">Guardar y crear en Notion</button>':'')}<button class="btn pri" data-x="savecli">Guardar</button>`);
   drawLines();
 }
 function drawLines(){
@@ -480,15 +483,15 @@ function readCli(){const c=dState.c;Object.assign(c,{nombre:val('c-nombre').trim
 
 function svcForm(s){
   s=s?{...s}:{id:uid(),cat:'Sitio web',unidad:'forfait',horas:5,externos:0};dState={s};
-  openDlg(esc(s.nombre||'Nuevo servicio'),`<div class="f">${fld('v-nombre','Nombre',s.nombre,'text','w')}${fld('v-cat','Categoría',s.cat,'select','',CATS)}${fld('v-unidad','Unidad',s.unidad,'select','',[['forfait','Forfait (una vez)'],['mes','Mensual'],['año','Anual']])}${fld('v-horas','Horas estimadas',s.horas,'number')}${fld('v-ext','Costes externos (CHF)',s.externos,'number')}${fld('v-cob','Precio cobrado hasta ahora',s.cobrado??'','number')}<p class="note w" id="vcalc" style="margin:0"></p>${fld('v-inc','Incluye',s.inc,'area','w')}${fld('v-no','No incluye',s.noinc,'area','w')}</div>`,`${S.services.some(x=>x.id===s.id)?'<button class="btn del sp" data-x="delsvc">Eliminar</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savesvc">Guardar</button>`);vcalc();
+  openDlg(esc(s.nombre||'Nuevo servicio'),`<div class="f">${fld('v-nombre','Nombre',s.nombre,'text','w')}${fld('v-cat','Categoría',s.cat,'select','',CATS)}${fld('v-unidad','Unidad',s.unidad,'select','',[['forfait','Forfait (una vez)'],['mes','Mensual'],['año','Anual'],['hora','Por hora']])}${fld('v-horas','Horas estimadas',s.horas,'number')}${fld('v-ext','Costes externos (CHF)',s.externos,'number')}${fld('v-cob','Precio cobrado hasta ahora',s.cobrado??'','number')}<p class="note w" id="vcalc" style="margin:0"></p>${fld('v-inc','Incluye',s.inc,'area','w')}${fld('v-no','No incluye',s.noinc,'area','w')}</div>`,`${S.services.some(x=>x.id===s.id)?'<button class="btn del sp" data-x="delsvc">Eliminar</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savesvc">Guardar</button>`);vcalc();
 }
 function vcalc(){const h=+val('v-horas'),e=+val('v-ext');const p=$('#vcalc');if(p)p.innerHTML=`Precio: <b>${chf(calcP(h,e))}</b> (${hrs(h)} h × ${ventaH()} CHF/h${e?' + externos':''}) · suelo ${chf(sueloP(h,e))}.`}
 
 function invForm(i){
   i=JSON.parse(JSON.stringify(i));dState={i};
   openDlg('Factura '+esc(i.num),`<div class="f">${fld('i-cli','Cliente',i.clientId,'select','',[['','—'],...S.clients.map(c=>[c.id,c.nombre])])}${fld('i-estado','Estado',i.estado,'select','',['borrador','enviada','pagada'])}${fld('i-fecha','Fecha',i.fecha,'date')}${fld('i-vence','Vence',i.vence,'date')}${fld('i-tva','IVA',String(!!i.tva),'select','',[['false','Sin IVA'],['true','Con IVA '+st().tva+' %']])}${fld('i-pag','Pagada el',i.pagada,'date')}
-  <h3>Líneas</h3><div class="w" id="ilines"></div><div class="w"><button class="btn sm" data-x="iadd">Añadir línea</button></div>${fld('i-nota','Nota en la factura',i.nota,'area','w')}</div>
-  <h3 style="margin:18px 0 10px">Vista previa</h3><div class="doc" id="iprev"></div>`,`<button class="btn del sp" data-x="delinv">Eliminar</button><button class="btn" data-x="copyinv">Copiar texto</button>${dl?'<button class="btn" data-x="dlinv">Descargar (HTML → PDF)</button>':''}<button class="btn pri" data-x="saveinv">Guardar</button>`);
+  ${i.notion?`<p class="note w" style="margin:0">Enlazada con Notion (Finanzas): al guardar se actualiza allí. ${nLink(i.notion)}</p>`:''}<h3>Líneas</h3><div class="w" id="ilines"></div><div class="w"><button class="btn sm" data-x="iadd">Añadir línea</button></div>${fld('i-nota','Nota en la factura',i.nota,'area','w')}</div>
+  <h3 style="margin:18px 0 10px">Vista previa</h3><div class="doc" id="iprev"></div>`,`<button class="btn del sp" data-x="delinv">Eliminar</button>${mcp&&!i.notion?'<button class="btn" data-x="n-inv">Enviar a Notion</button>':''}<button class="btn" data-x="copyinv">Copiar texto</button>${dl?'<button class="btn" data-x="dlinv">Descargar (HTML → PDF)</button>':''}<button class="btn pri" data-x="saveinv">Guardar</button>`);
   drawIL();
 }
 function drawIL(){const i=dState.i;$('#ilines').innerHTML=(i.lineas||[]).map((l,k)=>`<div class="ilin"><input data-id="${k}" value="${esc(l.desc)}" aria-label="Descripción"><input data-iq="${k}" type="number" value="${esc(l.qty)}" aria-label="Cantidad"><input data-ip="${k}" type="number" value="${esc(l.precio)}" aria-label="Precio"><button class="btn sm del" data-il="${k}" aria-label="Quitar">×</button></div>`).join('');$('#iprev').innerHTML=invDoc(i)}
@@ -583,6 +586,47 @@ function kprev(){const p=$('#kprev');if(p)p.textContent=ctrText(readCtr())}
 
 function flForm(f){f=f?{...f}:{id:uid()};dState={f};openDlg(esc(f.nombre||'Nuevo freelance'),`<div class="f">${fld('f-nombre','Nombre',f.nombre)}${fld('f-esp','Especialidad',f.especialidad,'select','',['','Montaje vídeo','Cámara / rodaje','Fotografía','Community management','Diseño gráfico','Desarrollo web','Publicidad','Redacción','Otro'])}${fld('f-email','Correo',f.email,'email')}${fld('f-tel','Teléfono',f.tel,'tel')}${fld('f-tar','Tarifa por hora (CHF)',f.tarifa,'number')}${fld('f-iban','IBAN',f.iban)}${fld('f-notas','Notas (calidad, plazos, material)',f.notas,'area','w')}</div>`,`${S.freelancers.some(x=>x.id===f.id)?'<button class="btn del sp" data-x="delfl">Eliminar</button><button class="btn" data-x="ctr-fl">Contrato</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savefl">Guardar</button>`)}
 
+/* ---------- Notion ---------- */
+let mcp=null,nBusy=false,nMsg='';const NS='Notion';
+const nErr=e=>({needs_reauth:'Vuelve a conectar Notion en claude.ai → Ajustes → Conectores.',server_not_connected:'Añade el conector de Notion en claude.ai → Ajustes → Conectores.',selection_required:'Elige qué conexión de Notion usar en el aviso de claude.ai.',not_in_manifest:'No has permitido Notion para esta página. Ábrela en claude.ai y acepta el permiso.',approval_required:'Falta tu aprobación: claude.ai la pide al abrir el CRM allí.',blocked_by_policy:'Esta acción de Notion no está disponible aquí.',response_too_large:'Notion devolvió demasiados datos de una vez.',server_unavailable:'Notion no responde ahora mismo. Prueba en un minuto.',held_export:e?.message||'Notion no está disponible en esta vista.'}[e?.code]||('Notion: '+(e?.message||e?.code||'error desconocido')));
+const md=v=>String(v??'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').trim();
+const pid=u=>(String(u||'').match(/[0-9a-f]{32}/i)||String(u||'').replace(/-/g,'').match(/[0-9a-f]{32}/i)||[''])[0];
+const nNum=v=>v===''||v==null||isNaN(+v)?null:+v;
+const FASE_IN={'Prospecto':'Prospecto','Contactado':'Prospecto','Propuesta enviada':'Propuesta','Negociación':'Negociación','Activo':'Activo','Cerrado-ganado':'Activo','En pausa':'Pausado','Perdido':'Perdido'};
+const FASE_OUT={Prospecto:'Prospecto',Propuesta:'Propuesta enviada','Negociación':'Negociación',Activo:'Activo',Pausado:'En pausa',Perdido:'Perdido'};
+const ORI_IN={'Instagram':'Instagram','Referido':'Recomendación','Prospección directa':'Llamada en frío','Web':'Web','Evento':'Evento','Otro':'Otro'};
+const ORI_OUT=Object.fromEntries(Object.entries(ORI_IN).map(([a,b])=>[b,a]));
+const CAT_IN={'Vidéo':'Vídeo','Photo':'Foto','Site web':'Sitio web','Réseaux sociaux':'Redes sociales','Publicité':'Publicidad','Automatisation':'Automatización','IRIS mensuel':'IRIS',"Travail à l'heure":'Por horas'};
+const UNI_IN={forfait:'forfait',jour:'forfait',mois:'mes',heure:'hora'};
+const NRED=[['ig','📸 Instagram'],['fb','👍 Facebook'],['tt','🎵 TikTok'],['li','💼 LinkedIn'],['web','🌐 Sitio web']];
+const ESTF_OUT={borrador:'Borrador',enviada:'Enviado',pagada:'Pagado',vencida:'Vencido'};
+async function nCall(tool,input){if(!mcp)throw{code:'capability_disabled',message:'Notion solo funciona con el CRM abierto en claude.ai.'};return (await mcp.callTool(NS,tool,input,{cache:false})).payload}
+async function nRows(ds){let out=[],cur=null;for(let k=0;k<20;k++){const d={mode:'rows',data_source_url:'collection://'+ds,limit:100};if(cur)d.start_cursor=cur;const p=await nCall('notion-query-data-sources',{data:d})||{};out=out.concat(p.results||[]);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor}return out}
+function nState(m,busy){nMsg=m;nBusy=!!busy;const e=$('#nstat');if(e)e.textContent=m;document.querySelectorAll('[data-a^="n-"]').forEach(b=>b.disabled=nBusy)}
+async function nPullCat(){if(nBusy)return;nState('Leyendo el catálogo de Notion…',1);try{const rows=await nRows(st().nCat);if(!rows.length)throw{message:'el catálogo de Notion está vacío'};
+  const keep=new Set(S.clients.flatMap(c=>(c.lineas||[]).map(l=>l.sid)));let n=0;
+  for(const r of rows){const id='n'+pid(r.url);const old=svc(id)||{};put('services',{...old,id,notion:r.url,nombre:md(r['Prestation'])||'Prestation',cat:CAT_IN[r['Catégorie']]||old.cat||'Sitio web',unidad:UNI_IN[r['Unité']]||'forfait',horas:nNum(r['Heures estimées'])??0,externos:nNum(r['Coûts externes'])??0,cobrado:nNum(r['Prix pratiqué']),inc:md(r['Ce qui est inclus']),noinc:md(r["Ce qui n'est pas inclus"])});n++}
+  const ids=new Set(rows.map(r=>'n'+pid(r.url)));const gone=S.services.filter(x=>/^s\d\d$/.test(x.id)&&!keep.has(x.id));for(const x of gone){S.services=S.services.filter(y=>y.id!==x.id);if(db)db.collection('services').doc(x.id).delete().catch(()=>{})}saveLocal();render();
+  nState(`Catálogo actualizado: ${n} servicios desde Notion, a ${ventaH()} CHF/h.`)}catch(e){nState(nErr(e))}}
+async function nPullCli(){if(nBusy)return;nState('Leyendo clientes de Notion…',1);try{const rows=await nRows(st().nCli);let nw=0,up=0;
+  for(const r of rows){const nid='n'+pid(r.url),name=md(r['Cliente']);if(!name)continue;const ex=S.clients.find(c=>c.notion&&pid(c.notion)===pid(r.url))||S.clients.find(c=>!c.notion&&c.nombre.trim().toLowerCase()===name.toLowerCase());
+   const c=ex?JSON.parse(JSON.stringify(ex)):{id:nid,lineas:[],redes:{},meses:3,creado:(r.createdTime||today()).slice(0,10)};
+   const f=r['Fase'];c.notion=r.url;c.nombre=name;if(f){c.nFase=f;if(!ex||FASE_OUT[c.estado]!==f)c.estado=FASE_IN[f]||c.estado||'Prospecto'}c.estado=c.estado||'Prospecto';
+   const set=(k,v)=>{v=md(v);if(v)c[k]=v};set('email',r['Email']);set('tel',r['Teléfono']);set('proxAccion',r['Próxima acción']);set('notas',r['Notas']);c.nNotas=c.notas||'';if(ORI_IN[r['Origen']])c.origen=ORI_IN[r['Origen']];
+   const fs=r['date:Fecha seguimiento:start'];if(fs)c.proxFecha=String(fs).slice(0,10);c.redes=c.redes||{};NRED.forEach(([k,p])=>{const v=md(r[p]);if(v)c.redes[k]=v});
+   if(r['Paquete'])c.paquete=r['Paquete'];const v=nNum(r['Valor (CHF)']);if(v!=null)c.valorN=v;put('clients',c);ex?up++:nw++}
+  nState(`Clientes de Notion: ${nw} nuevos, ${up} actualizados.`)}catch(e){nState(nErr(e))}}
+function nCliProps(c){const fase=c.nFase&&FASE_IN[c.nFase]===c.estado?c.nFase:FASE_OUT[c.estado]||'Prospecto';const p={'Cliente':c.nombre,'Fase':fase,'Teléfono':c.tel||null,'Próxima acción':c.proxAccion||'','date:Fecha seguimiento:start':c.proxFecha||null};
+  if((c.notas||'')!==(c.nNotas??''))p['Notas']=c.notas||'';if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email||''))p['Email']=c.email;if(ORI_OUT[c.origen])p['Origen']=ORI_OUT[c.origen];const v=valCli(c);if(v)p['Valor (CHF)']=v;
+  if((c.lineas||[]).length)p['Tipo']=(c.lineas||[]).some(isRec)?'Recurrente':'Puntual';NRED.forEach(([k,n])=>{const u=c.redes?.[k];if(u&&/^https?:\/\//.test(u))p[n]=u});return p}
+async function nPushCli(c,create){try{if(c.notion){await nCall('notion-update-page',{page_id:pid(c.notion),command:'update_properties',properties:nCliProps(c)});c.nFase=nCliProps(c)['Fase'];c.nNotas=c.notas||'';put('clients',c);toast('Actualizado en Notion')}
+  else if(create){const r=await nCall('notion-create-pages',{parent:{type:'data_source_id',data_source_id:st().nCli},pages:[{properties:nCliProps(c)}]});const u=r?.pages?.[0]?.url||r?.pages?.[0]?.id;if(!u)throw{message:'Notion no devolvió la página creada'};c.notion=u;c.nFase=nCliProps(c)['Fase'];put('clients',c);toast('Cliente creado en Notion')}}catch(e){toast(nErr(e))}}
+function nInvProps(i){const c=cli(i.clientId),t=invTot(i),p={'Concepto':`Factura ${i.num}${c?' · '+c.nombre:''}`,'Tipo':'Factura','Estado':ESTF_OUT[invEstado(i)]||'Borrador','Importe (CHF)':t.ttc,'date:Fecha emisión:start':i.fecha||null,'date:Vencimiento:start':i.vence||null,'Notas':(i.lineas||[]).map(l=>`${l.desc} · ${l.qty}${l.u?' '+l.u:''} × ${l.precio}`).join('\n').slice(0,1900)};
+  if(c?.notion)p['Cliente']=[c.notion];return p}
+async function nPushInv(i,create){try{if(i.notion){await nCall('notion-update-page',{page_id:pid(i.notion),command:'update_properties',properties:nInvProps(i)});toast('Factura actualizada en Notion')}
+  else if(create){const r=await nCall('notion-create-pages',{parent:{type:'data_source_id',data_source_id:st().nFin},pages:[{properties:nInvProps(i)}]});const u=r?.pages?.[0]?.url||r?.pages?.[0]?.id;if(!u)throw{message:'Notion no devolvió la página creada'};put('invoices',{...i,notion:u});toast('Factura enviada a Notion')}}catch(e){toast(nErr(e))}}
+const nLink=u=>u&&/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">Abrir en Notion</a>`:'';
+
 /* ---------- eventos ---------- */
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){toast('No se pudo copiar')}}
 async function save(name,data){if(!dl)return toast('Descarga no disponible aquí');try{await dl.save({filename:name,data});toast('Archivo listo')}catch(e){if(e?.code!=='declined')toast('No se descargó: '+(e?.message||e?.code))}}
@@ -596,6 +640,7 @@ document.addEventListener('click',e=>{
   if(a==='addh'){const h=+String(val('hq-h')).replace(',','.');if(!(h>0))return toast('Indica las horas');const e={id:uid(),t:Date.now(),fecha:val('hq-fecha')||today(),clientId:val('hq-cli'),persona:val('hq-per'),horas:h,tarea:val('hq-t').trim(),facturable:val('hq-fac')==='1'};dState={...(dState||{}),hq:{fecha:e.fecha,clientId:e.clientId,persona:e.persona,facturable:e.facturable}};put('horas',e);toast(hrs(h)+' h registradas');setTimeout(()=>$('#hq-h')?.focus(),0)}
   if(a==='delh')remove('horas',e.target.closest('[data-h]').dataset.h);
   if(a==='facth'){const cid=e.target.closest('[data-c]').dataset.c,ps=hPend().filter(h=>h.clientId===cid).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||''));if(!ps.length)return;const v=ventaH(),inv=newInv(cid,ps.map(h=>({desc:`${h.tarea||'Travail'} – ${fd(h.fecha)}${h.persona?' ('+h.persona+')':''}`,qty:+h.horas,u:'h',precio:v})));put('invoices',inv);ps.forEach(h=>put('horas',{...h,invoiceId:inv.id}));invForm(inv);toast('Factura en borrador creada con '+hrs(sumH(ps))+' h')}
+  if(a==='n-cli')nPullCli();if(a==='n-cat')nPullCat();
   if(a==='importcat'){BASE.forEach(s=>put('services',{...s}));toast('Catálogo importado')}
   if(a==='export')save('jo-crm-copia-'+today()+'.json',JSON.stringify(S,null,1));if(a==='copyjson')copy(JSON.stringify(S));
   if(a==='import')openDlg('Importar copia','<label for="imp" class="note">Pega aquí el JSON de una copia o elige el archivo.</label><textarea id="imp" style="min-height:200px"></textarea><input type="file" id="impf" accept=".json" style="margin-top:10px">','<button class="btn pri" data-x="doimp">Importar (añade y reemplaza por id)</button>');
@@ -608,14 +653,16 @@ dlg.addEventListener('click',e=>{
   if(t.dataset.ld){D.c.lineas.splice(+t.dataset.ld,1);drawLines();return}
   if(t.dataset.il){D.i.lineas.splice(+t.dataset.il,1);drawIL();return}
   if(x==='close')dlg.close();
-  if(x==='savecli'){put('clients',readCli());dlg.close();toast('Cliente guardado')}
+  if(x==='savecli'){const c=readCli();put('clients',c);dlg.close();toast('Cliente guardado');if(c.notion&&mcp)nPushCli(c)}
+  if(x==='n-cli'){const c=readCli();put('clients',c);dlg.close();nPushCli(c,true)}
+  if(x==='n-inv'){const i=readInv();put('invoices',i);dlg.close();nPushInv(i,true)}
   if(x==='delcli'){remove('clients',D.c.id);dlg.close()}
   if(x==='inv-full'||x==='inv-half'){const c=readCli();put('clients',c);const ls=(c.lineas||[]).filter(l=>!isRec(l));if(!ls.length)return toast('Este cliente no tiene servicios puntuales');const pc=x==='inv-half'?+st().acompte/100:1;invForm(newInv(c.id,ls.map(l=>({desc:(pc<1?'Acompte '+Math.round(pc*100)+' % – ':'')+l.nombre,qty:1,precio:r10(l.precio*pc)}))))}
   if(x==='ctr-cli'){const c=readCli();put('clients',c);const one=(c.lineas||[]).filter(l=>!isRec(l)).reduce((a,l)=>a+(+l.precio||0),0),rec=(c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0);ctrForm({id:uid(),tipo:'cliente',parte:c.id,titulo:(c.lineas||[]).map(l=>l.nombre.split(':')[0].split('(')[0].trim()).filter((v,i,a)=>a.indexOf(v)===i).join(' + ')||'Prestation',importe:rec||one,period:rec?'mensual':'único',meses:c.meses||3,pago:c.pago,estado:'borrador',inicio:today()})}
   if(x==='savesvc'){const s=D.s;Object.assign(s,{nombre:val('v-nombre').trim()||'Servicio',cat:val('v-cat'),unidad:val('v-unidad'),horas:+val('v-horas')||0,externos:+val('v-ext')||0,cobrado:val('v-cob')?+val('v-cob'):null,inc:val('v-inc'),noinc:val('v-no')});put('services',s);dlg.close()}
   if(x==='delsvc'){remove('services',D.s.id);dlg.close()}
   if(x==='iadd'){readInv();D.i.lineas.push({desc:'',qty:1,precio:0});drawIL()}
-  if(x==='saveinv'){put('invoices',readInv());dlg.close();toast('Factura guardada')}
+  if(x==='saveinv'){const i=readInv();put('invoices',i);dlg.close();toast('Factura guardada');if(i.notion&&mcp)nPushInv(i)}
   if(x==='delinv'){remove('invoices',D.i.id);dlg.close()}
   if(x==='copyinv'){const i=readInv(),t=invTot(i);copy(`Facture ${i.num} – ${cli(i.clientId)?.nombre||''}\n`+i.lineas.map(l=>`${l.desc}: CHF ${num(l.qty*l.precio)}.–`).join('\n')+`\nTotal${i.tva?' TTC':''}: CHF ${t.ttc.toFixed(2)}\nÉchéance : ${frD(i.vence)}${st().iban?'\nIBAN '+st().iban:''}`)}
   if(x==='dlinv'){const i=readInv();save('Facture-'+i.num+'.html',`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Facture ${esc(i.num)}</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Newsreader:ital,wght@1,500&display=swap" rel="stylesheet"><style>body{font:14px/1.5 'Plus Jakarta Sans',sans-serif;color:#0F1B2A;max-width:760px;margin:40px auto;padding:0 24px}@media print{body{margin:0}}</style></head><body>${invDoc(i,logoData)}<script>setTimeout(()=>print(),800)<\/script></body></html>`)}
@@ -659,6 +706,7 @@ route();sync(window.claude?'Conectando con la nube…':'Guardado en este navegad
 (async()=>{
   if(!window.claude?.use){return}
   window.claude.use('downloads').then(d=>{dl=d;}).catch(()=>{});
+  window.claude.use('mcp').then(m=>{if(m){mcp=m;render()}}).catch(()=>{});
   let d=null;try{d=await window.claude.use('db')}catch(e){}
   if(!d){sync('Guardado en este navegador');return}
   db=d;COLS.forEach(c=>S[c]=[]);let got=0;const tm=setTimeout(()=>{if(!got)sync('La nube tarda en responder…')},10000);
