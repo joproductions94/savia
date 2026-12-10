@@ -7,7 +7,7 @@
 <link rel="icon" href="img/ring.png">
 <link rel="apple-touch-icon" href="img/ring.png">
 <title>jo.productions CRM</title>
-<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios a precio por hora sincronizado con Notion, registro de horas trabajadas que se convierten en factura, facturas con IVA suiza, contratos de clientes y de freelance. Fondo marfil, estructura azul noche y acentos naranja, con un anillo de progreso hacia el objetivo mensual, tablero tipo kanban para el embudo de ventas y barra de pestañas inferior en el móvil.">
+<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios a precio por hora sincronizado con Notion, registro de horas trabajadas que se convierten en factura, agenda de producción con tournages y calendario de publicaciones, facturas con IVA suiza, contratos de clientes y de freelance. Fondo marfil, estructura azul noche y acentos naranja, con un anillo de progreso hacia el objetivo mensual, tablero tipo kanban para el embudo de ventas y barra de pestañas inferior en el móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&family=Newsreader:ital,opsz,wght@1,6..72,500&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +135,22 @@ dialog::backdrop{background:#0F1B2Ab3}
 .lines .ln{display:grid;grid-template-columns:minmax(0,1fr) 5em 7.5em 2.8em;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
 .lines .ln small{display:block;font-size:13px;margin-top:2px}
 .ln input{min-height:40px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}
+.cal .wd{font-size:12px;color:var(--mute);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600}
+.cal .day{min-height:112px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
+.cal .day.o{background:color-mix(in srgb,var(--line) 35%,transparent)}.cal .day.o .dnum{color:var(--mute)}
+.cal .dnum{font-size:13px;font-weight:600;align-self:flex-start;padding:0 6px;border-radius:10px}.cal .td .dnum{background:var(--or);color:var(--navy)}
+.ev{display:block;width:100%;text-align:left;font:inherit;font-size:12.5px;line-height:1.35;border:0;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--line) 60%,transparent);color:var(--ink);border-radius:5px;padding:3px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.t-tournage{border-left-color:var(--or);background:color-mix(in srgb,var(--or) 18%,transparent)}.ev.t-reunion{border-left-color:var(--mute)}.ev.t-entrega{border-left-color:var(--good)}
+.ev.done{opacity:.55}.ev small{color:var(--mute)}
+.cal .mas{font-size:12px;color:var(--mute);padding-left:4px}
+.atools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.atools h2{margin:0 auto 0 0;font-size:22px}.atools select{width:auto;min-height:44px}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 22px}.legend2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.alist .dg{margin-bottom:16px}.alist h3{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.alist .ev{font-size:15px;padding:10px 12px;white-space:normal;margin-bottom:6px;min-height:44px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 0}.chk label{display:flex;align-items:center;gap:7px;font-size:15px;min-height:36px;margin:0}.chk input{width:18px;height:18px;min-height:0}
+.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+@media(max-width:600px){.cal .day{min-height:58px;padding:4px 3px}.cal .wd{padding:6px 2px;text-align:center}.cal .ev{font-size:0;height:6px;padding:0;border:0;border-radius:3px;background:var(--ink)}.cal .ev.t-tournage{background:var(--or)}.cal .ev.t-reunion{background:var(--mute)}.cal .ev.t-entrega{background:var(--good)}.cal .mas{font-size:10px}.atools h2{font-size:18px;margin:0}.atools select{flex:1 1 40%}}
 .ln .u{display:block;font-size:12px;color:var(--mute,#5B6676);margin-top:2px;text-align:right}
 .hq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .hq .w2{grid-column:span 2}
@@ -200,7 +216,8 @@ dialog::backdrop{background:#0F1B2Ab3}
   <a class="brand" href="#panel" aria-label="jo.productions, ir al panel"><img class="lg" src="img/logo-neg.png" alt="jo.productions" width="180" height="42"><img class="sh" src="img/jo-neg.png" alt="" width="52" height="38" style="display:none"></a>
   <a href="#panel" data-v="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Panel</span></a>
   <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/></svg><span>Clientes</span><span class="cnt" id="c-cl"></span></a>
-  <a href="#servicios" data-v="servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>Precios</span></a>
+  <a href="#agenda" data-v="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Agenda</span><span class="cnt" id="c-ag"></span></a>
+  <a class="x" href="#servicios" data-v="servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>Precios</span></a>
   <a href="#facturas" data-v="facturas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg><span>Facturas</span><span class="cnt" id="c-fa"></span></a>
   <a class="x" href="#horas" data-v="horas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Horas</span><span class="cnt" id="c-ho"></span></a>
   <a class="x" href="#contratos" data-v="contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 20h6"/></svg><span>Contratos</span></a>
@@ -210,7 +227,7 @@ dialog::backdrop{background:#0F1B2Ab3}
   <p class="sig">Plus de clients, <em>moins de stress.</em></p>
   <div class="sync" id="sync">Cargando datos…</div>
 </nav>
-<div class="sheet" id="sheet"><a href="#horas" data-v="horas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Horas trabajadas</a><a href="#contratos" data-v="contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 20h6"/></svg>Contratos</a><a href="#equipo" data-v="equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.2 1.4M18 14v6M15 17h6"/></svg>Freelances</a><a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Tarifa y ajustes</a></div>
+<div class="sheet" id="sheet"><a href="#servicios" data-v="servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Servicios y precios</a><a href="#horas" data-v="horas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Horas trabajadas</a><a href="#contratos" data-v="contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 20h6"/></svg>Contratos</a><a href="#equipo" data-v="equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.2 1.4M18 14v6M15 17h6"/></svg>Freelances</a><a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Tarifa y ajustes</a></div>
 <main id="main"><p class="note">Cargando el CRM…</p></main>
 </div>
 <dialog id="dlg"></dialog>
@@ -233,7 +250,7 @@ const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août',
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
 const CATS=['Sitio web','Vídeo','Foto','Redes sociales','Publicidad','Automatización','IRIS','Por horas'];
-const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e'};
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
 ['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
@@ -265,8 +282,8 @@ const BASE=[
 ['s27','IRIS Performance: mensual','IRIS','mes',19,1490,2690,'Convertir y medir: campañas Meta o Google, seguimiento de ventas, informe con resultados.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.']
 ].map(([id,nombre,cat,unidad,horas,cobrado,rec,inc,noinc])=>({id,nombre,cat,unidad,horas,externos:0,cobrado,rec,inc,noinc}));
 
-const COLS=['clients','services','invoices','contracts','freelancers','horas'];
-const S={horas:[],clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
+const COLS=['clients','services','invoices','contracts','freelancers','horas','agenda'];
+const S={agenda:[],horas:[],clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
 let db=null,dl=null,undo=null,logoData='';
 fetch('img/logo.png').then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{logoData=f.result};f.readAsDataURL(b)}).catch(()=>{});
 const LS='jo-crm-v1';
@@ -299,6 +316,17 @@ const billed=h=>h.invoiceId&&S.invoices.some(i=>i.id===h.invoiceId);
 const hPend=()=>S.horas.filter(h=>h.facturable&&!billed(h)&&h.clientId);
 const sumH=a=>a.reduce((x,h)=>x+(+h.horas||0),0);
 const hrs=n=>String(Math.round((+n||0)*100)/100).replace('.',',');
+const ATIPOS={tournage:'Tournage',post:'Publicación',reunion:'Reunión',entrega:'Entrega'};
+const FORMATOS=['Reel','Post','Carrusel','Story','Vídeo','Foto','Artículo'],PLATS=['Instagram','TikTok','YouTube','LinkedIn','Facebook','Web'];
+const EST_POST=['Idea','Guion','Rodaje','Edición','Programado','Publicado'],EST_EV=['Previsto','Confirmado','Hecho','Cancelado'];
+const PILARES=['Educativo','Inspiracional','Promocional','Detrás de cámaras','Testimonial'];
+const SHOT='Material: cámaras, baterías cargadas, tarjetas vacías, micros, luz, trípode, gimbal\nPlanos a rodar:\n- \nPersonas en cámara y autorizaciones:\nContacto en el sitio:';
+const evDone=e=>['Publicado','Hecho'].includes(e.estado);
+const evDay=d=>S.agenda.filter(e=>e.fecha===d&&e.estado!=='Cancelado').sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+const evName=e=>e.titulo||(cli(e.clientId)?.nombre)||ATIPOS[e.tipo];
+const wdays=['lun','mar','mié','jue','vie','sáb','dom'];
+const fdl=s=>{const d=pd(s);return d?d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}):'—'};
+const isContent=c=>(c.lineas||[]).some(l=>isRec(l)&&['Redes sociales','Vídeo','Foto'].includes(svc(l.sid)?.cat));
 const lowFlag=l=>{const s=svc(l.sid);return s&&+l.precio<sueloP(l.horas??s.horas,s.externos)&&!l.motivo};
 
 /* ---------- datos ---------- */
@@ -313,8 +341,8 @@ $('#tundo').onclick=()=>{if(undo)undo();undo=null;$('#toast').style.display='non
 const V={};let view='panel',cFilter='',cMode=innerWidth<600?'list':'board';
 function render(){
   $('#c-cl').textContent=S.clients.filter(c=>c.estado==='Activo').length||'';
-  const pend=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i))).length;$('#c-fa').textContent=pend||'';$('#c-ho').textContent=hPend().length?hrs(sumH(hPend()))+' h':'';
-  document.querySelectorAll('#nav a[data-v],#sheet a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));$('#more').classList.toggle('on',['horas','contratos','equipo','ajustes'].includes(view));
+  const pend=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i))).length;$('#c-fa').textContent=pend||'';$('#c-ag').textContent=S.agenda.filter(e=>e.tipo==='tournage'&&e.estado!=='Cancelado'&&e.fecha>=today()&&e.fecha<=addDays(today(),7)).length||'';$('#c-ho').textContent=hPend().length?hrs(sumH(hPend()))+' h':'';
+  document.querySelectorAll('#nav a[data-v],#sheet a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));$('#more').classList.toggle('on',['servicios','horas','contratos','equipo','ajustes'].includes(view));
   const ae=document.activeElement,keep=ae&&ae.id==='q'?[ae.selectionStart]:null;
   $('#main').innerHTML=(V[view]||V.panel)();
   if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(keep[0],keep[0])}}
@@ -341,6 +369,9 @@ V.panel=()=>{
   S.clients.filter(c=>c.proxFecha&&c.proxFecha<=now&&!['Perdido'].includes(c.estado)).forEach(c=>al.push(['w',`${esc(c.nombre)}: ${esc(c.proxAccion||'próxima acción')} (${fd(c.proxFecha)})`,'#clientes']));
   S.clients.forEach(c=>(c.lineas||[]).filter(lowFlag).forEach(l=>al.push(['w',`${esc(c.nombre)}: «${esc(l.nombre)}» bajo el precio suelo sin motivo apuntado`,'#clientes'])));
   if(pc>85)al.push(['r',`Capacidad al ${pc} %: ya van ${num(HU)} de ${num(cap)} h facturables este mes`,'#horas']);
+  S.agenda.filter(e=>e.tipo==='post'&&e.fecha&&e.fecha>=now&&e.fecha<=addDays(now,2)&&['Idea','Guion','Rodaje','Edición'].includes(e.estado)).forEach(e=>al.push(['w',`«${esc(evName(e))}» se publica el ${fd(e.fecha)} y sigue en ${esc(e.estado)}`,'#agenda']));
+  S.clients.filter(c=>c.estado==='Activo'&&isContent(c)&&!S.agenda.some(e=>e.tipo==='post'&&e.clientId===c.id&&e.fecha>=now&&e.fecha<=addDays(now,14))).forEach(c=>al.push(['g',`${esc(c.nombre)}: ninguna publicación planificada en los próximos 14 días`,'#agenda']));
+  S.agenda.filter(e=>e.tipo==='tournage'&&e.fecha&&e.fecha<now&&e.fecha>=addDays(now,-14)&&e.estado!=='Cancelado'&&!e.horasReg&&e.clientId).forEach(e=>al.push(['g',`Registra las horas del tournage «${esc(evName(e))}» (${fd(e.fecha)})`,'#agenda']));
   if(HP)al.push(['g',`${hrs(HP)} h facturables sin facturar (${chf(HP*ventaH())}): pásalas a factura`,'#horas']);
   const toGen=S.clients.filter(c=>c.estado==='Activo'&&(c.lineas||[]).some(isRec)&&!S.invoices.some(i=>i.auto===c.id+'-'+m)).length;
   if(toGen)al.push(['g',`${toGen} cliente(s) con cuota mensual sin factura de ${MES[+m.slice(5)-1]}: pulsa «Generar facturas del mes»`,'#facturas']);
@@ -360,6 +391,7 @@ V.panel=()=>{
    <div class="card"><h2>Horas del mes</h2><div class="fig-n">${hrs(HR)} <span style="font-size:18px">de ${num(cap)} h registradas</span></div><div class="gauge"><i style="width:${Math.min(100,pc)}%;background:var(${pc>85?'--bad':pc>65?'--warn':'--good'})"></i></div><p class="note">Las cuotas mensuales activas comprometen ${hrs(H)} h. ${HP?`Tienes <b>${hrs(HP)} h facturables sin facturar</b>, ${chf(HP*ventaH())} a ${ventaH()} CHF/h. `:''}<a href="#horas">Registrar horas</a></p>
    </div><div class="card"><h2>Avisos</h2><ul class="alerts">${al.length?al.map(a=>`<li><span class="dot ${a[0]}"></span><a href="${a[2]}">${a[1]}</a></li>`).join(''):'<li><span class="dot g"></span>Todo al día.</li>'}</ul></div>
   </div>
+  <div class="card" style="margin-bottom:22px"><h2>Agenda de los próximos 7 días</h2>${(()=>{const l=S.agenda.filter(e=>e.fecha>=now&&e.fecha<=addDays(now,7)&&e.estado!=='Cancelado').sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||''))).slice(0,8);return l.length?`<div class="alist">${l.map(e=>`<button class="ev t-${e.tipo} ${evDone(e)?'done':''}" data-ev="${esc(e.id)}"><small>${fdl(e.fecha)}${e.hora?' · '+esc(e.hora):''} · ${ATIPOS[e.tipo]}</small><br><b>${esc(evName(e))}</b>${e.clientId&&e.titulo?' · '+esc(cli(e.clientId)?.nombre||''):''}</button>`).join('')}</div>`:'<p class="note">Nada en la agenda esta semana. <a href="#agenda">Planifica rodajes y publicaciones</a>.</p>'})()}</div>
   <div class="card"><h2>Próximas acciones comerciales</h2>${(()=>{const l=S.clients.filter(c=>c.proxFecha&&c.estado!=='Perdido').sort((a,b)=>a.proxFecha.localeCompare(b.proxFecha)).slice(0,6);return l.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Fecha</th><th>Cliente</th><th>Acción</th><th>Estado</th></tr></thead><tbody>${l.map(c=>`<tr class="click" data-cli="${esc(c.id)}"><td style="white-space:nowrap" class="${c.proxFecha<now?'dn':''}">${fd(c.proxFecha)}</td><td>${esc(c.nombre)}</td><td>${esc(c.proxAccion)}</td><td><span class="chip">${esc(c.estado)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Sin acciones programadas. Añade una «próxima acción» en la ficha de cada cliente.</p>'})()}</div></div>`;
 };
 
@@ -408,6 +440,84 @@ V.equipo=()=>{
   `<p class="why" style="margin-top:18px"><b>Regla para subcontratar.</b> Lo que pagas al freelance entra como coste externo del servicio, y el margen del ${st().margen} % se aplica encima. Si un freelance cobra ${chf(60)}/h y trabaja 10 h, el servicio no puede bajar de ${chf(calcP(0,600))} aunque tú no toques el proyecto.</p>`;
 };
 
+let aMonth=ym(ds(new Date())),aMode=innerWidth<600?'lista':'mes',aFil='todo',aPer='',aCli='';
+const evOk=e=>(aFil==='todo'||e.tipo===aFil)&&(!aPer||(e.equipo||[]).includes(aPer))&&(!aCli||e.clientId===aCli);
+const pill=e=>`<button class="ev t-${e.tipo} ${evDone(e)?'done':''}" data-ev="${esc(e.id)}" title="${esc(ATIPOS[e.tipo]+': '+evName(e))}">${e.hora?`<b>${esc(e.hora)}</b> `:''}${esc(evName(e))}</button>`;
+V.agenda=()=>{
+  const [y,m]=aMonth.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  const days=[];for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);days.push(d)}if(days[35].getMonth()!==m-1)days.length=35;
+  const now=today(),inM=S.agenda.filter(e=>ym(e.fecha)===aMonth&&e.estado!=='Cancelado'),tn=inM.filter(e=>e.tipo==='tournage'),po=inM.filter(e=>e.tipo==='post');
+  const mName=(t=>t.charAt(0).toUpperCase()+t.slice(1))(first.toLocaleDateString('es-ES',{month:'long',year:'numeric'}));
+  const grid=`<div class="cal" role="grid">${wdays.map(w=>`<div class="wd">${w}</div>`).join('')}${days.map(d=>{const k=ds(d),l=evDay(k).filter(evOk);return `<div class="day ${d.getMonth()!==m-1?'o':''} ${k===now?'td':''}" data-day="${k}" aria-label="${fdl(k)}"><span class="dnum">${d.getDate()}</span>${l.slice(0,4).map(pill).join('')}${l.length>4?`<span class="mas">+${l.length-4} más</span>`:''}</div>`}).join('')}</div>`;
+  const from=aMonth===ym(now)?now:aMonth+'-01',lst=S.agenda.filter(e=>e.fecha&&ym(e.fecha)===aMonth&&e.fecha>=from&&e.estado!=='Cancelado'&&evOk(e)).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
+  const groups={};lst.forEach(e=>(groups[e.fecha]||=[]).push(e));
+  const ideas=S.agenda.filter(e=>e.tipo==='post'&&!e.fecha&&evOk(e));
+  const list=`<div class="alist">${Object.keys(groups).length?Object.entries(groups).map(([d,l])=>`<div class="dg"><h3>${d===now?'Hoy · ':''}${fdl(d)}</h3>${l.map(e=>`<button class="ev t-${e.tipo} ${evDone(e)?'done':''}" data-ev="${esc(e.id)}"><small>${e.hora?esc(e.hora)+(e.fin?'–'+esc(e.fin):'')+' · ':''}${ATIPOS[e.tipo]}${e.tipo==='post'?' · '+esc([e.formato,(e.plataformas||[]).join(', '),e.estado].filter(Boolean).join(' · ')):(e.lugar?' · '+esc(e.lugar):'')}</small><br><b>${esc(evName(e))}</b>${e.titulo&&e.clientId?' · '+esc(cli(e.clientId)?.nombre||''):''}${(e.equipo||[]).length?` <small>(${esc(e.equipo.join(', '))})</small>`:''}</button>`).join('')}</div>`).join(''):'<p class="note">Nada planificado en este periodo.</p>'}${ideas.length?`<div class="dg"><h3>Banco de ideas, sin fecha (${ideas.length})</h3>${ideas.slice(0,12).map(pill).join('')}</div>`:''}</div>`;
+  return head('Agenda de <em>producción</em>','Rodajes, publicaciones, reuniones y entregas de todo el equipo en un solo calendario. Pulsa un día para añadir algo.',`${mcp?'<button class="btn" data-a="n-cal">Traer de Notion</button>':''}<button class="btn" data-a="plan">Planificar contenido</button><button class="btn pri" data-a="newev">Añadir</button>`)+
+  `<div class="kpis"><div class="kpi"><div class="l">Tournages este mes</div><div class="fig-n">${tn.length}</div><div class="d">${tn.filter(e=>e.fecha>=now).length} por hacer</div></div>
+   <div class="kpi"><div class="l">Publicaciones este mes</div><div class="fig-n">${po.length}</div><div class="d">${po.filter(e=>e.estado==='Publicado').length} publicadas · ${po.filter(e=>e.estado==='Programado').length} programadas</div></div>
+   <div class="kpi"><div class="l">Próximos 7 días</div><div class="fig-n">${S.agenda.filter(e=>e.fecha>=now&&e.fecha<=addDays(now,7)&&e.estado!=='Cancelado').length}</div><div class="d">citas en la agenda</div></div>
+   <div class="kpi"><div class="l">Por terminar</div><div class="fig-n">${po.filter(e=>e.fecha>=now&&['Idea','Guion','Rodaje','Edición'].includes(e.estado)).length}</div><div class="d">publicaciones aún sin programar</div></div></div>
+  <div class="atools"><button class="btn sm" data-a="a-prev" aria-label="Mes anterior">‹</button><h2>${esc(mName)}</h2><button class="btn sm" data-a="a-next" aria-label="Mes siguiente">›</button><button class="btn sm" data-a="a-hoy">Hoy</button>
+   <select id="a-fil" aria-label="Tipo">${[['todo','Todo'],...Object.entries(ATIPOS)].map(([k,l])=>`<option value="${k}" ${aFil===k?'selected':''}>${l}</option>`).join('')}</select>
+   <select id="a-per" aria-label="Persona"><option value="">Todo el equipo</option>${equipo().map(p=>`<option ${aPer===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+   <select id="a-cli" aria-label="Cliente"><option value="">Todos los clientes</option>${S.clients.filter(c=>c.estado!=='Perdido').map(c=>`<option value="${esc(c.id)}" ${aCli===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select>
+   <select id="a-mode" aria-label="Vista"><option value="mes" ${aMode==='mes'?'selected':''}>Mes</option><option value="lista" ${aMode==='lista'?'selected':''}>Lista</option></select></div>
+  ${aMode==='mes'?grid:list}
+  <div class="legend2"><span><i style="background:var(--or)"></i>Tournage</span><span><i style="background:var(--ink)"></i>Publicación</span><span><i style="background:var(--mute)"></i>Reunión</span><span><i style="background:var(--good)"></i>Entrega</span><span>Atenuado: publicado o hecho</span></div>
+  ${dl&&inM.length?`<p class="note">¿Lo quieres en el móvil? <button class="btn sm" data-a="a-ics">Descargar el mes (.ics)</button> e impórtalo en Google Calendar o en el calendario del iPhone.</p>`:''}`;
+};
+function evForm(e){e=e?JSON.parse(JSON.stringify(e)):{id:uid(),tipo:aFil!=='todo'?aFil:'tournage',fecha:today(),estado:'',equipo:[],plataformas:['Instagram']};dState={e};
+  const P=e.tipo==='post',T=e.tipo==='tournage';if(!e.estado)e.estado=P?'Idea':'Previsto';if(T&&!e.notas&&!S.agenda.some(x=>x.id===e.id))e.notas=SHOT;
+  const chks=(name,list,sel)=>`<div class="chk">${list.map(v=>`<label><input type="checkbox" name="${name}" value="${esc(v)}" ${(sel||[]).includes(v)?'checked':''}>${esc(v)}</label>`).join('')}</div>`;
+  const exists=S.agenda.some(x=>x.id===e.id);
+  openDlg(esc(exists?evName(e):'Añadir a la agenda'),`<div class="f">${e.notion?`<p class="note w" style="margin:0">Enlazado con el calendario de Notion: al guardar se actualiza allí. ${nLink(e.notion)}</p>`:''}
+   ${fld('e-tipo','Tipo',e.tipo,'select','',Object.entries(ATIPOS))}${fld('e-cli','Cliente',e.clientId,'select','',[['','Interno (jo.productions)'],...S.clients.filter(c=>c.estado!=='Perdido'||c.id===e.clientId).map(c=>[c.id,c.nombre])])}
+   ${fld('e-titulo',P?'Contenido (tema o gancho)':'Título',e.titulo,'text','w')}
+   ${fld('e-fecha',P?'Fecha de publicación':'Fecha',e.fecha,'date')}${fld('e-hora',P?'Hora de publicación':'Hora de inicio',e.hora,'time')}${P?'':fld('e-fin','Hora de fin',e.fin,'time')}${P?'':fld('e-lugar','Lugar',e.lugar)}
+   ${fld('e-estado','Estado',e.estado,'select','',P?EST_POST:EST_EV)}
+   ${P?fld('e-formato','Formato',e.formato,'select','',['',...FORMATOS])+fld('e-pilar','Pilar',e.pilar,'select','',['',...PILARES]):''}
+   ${P?`<div class="w"><span class="lbl">Plataformas</span>${chks('e-pl',PLATS,e.plataformas)}</div>`:''}
+   <div class="w"><span class="lbl">${P?'Responsable':'Equipo'}</span>${chks('e-eq',equipo(),e.equipo)}</div>
+   ${fld('e-notas',T?'Plan de rodaje':P?'Texto, guion o brief':'Notas',e.notas,'area','w')}</div>`,
+   `${exists?'<button class="btn del sp" data-x="delev">Eliminar</button>':'<span class="sp"></span>'}${T&&exists&&e.clientId&&!e.horasReg?'<button class="btn" data-x="ev-h">Registrar horas</button>':''}${dl?'<button class="btn" data-x="ev-ics">.ics</button>':''}${P&&mcp&&!e.notion?'<button class="btn" data-x="n-ev">Guardar y enviar a Notion</button>':''}<button class="btn pri" data-x="saveev">Guardar</button>`)}
+function readEv(){const e=dState.e,ck=n=>[...dlg.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>x.value);Object.assign(e,{tipo:val('e-tipo'),clientId:val('e-cli'),titulo:val('e-titulo').trim(),fecha:val('e-fecha'),hora:val('e-hora'),estado:val('e-estado'),equipo:ck('e-eq'),notas:val('e-notas')});
+  if(e.tipo==='post'){Object.assign(e,{formato:val('e-formato'),pilar:val('e-pilar'),plataformas:ck('e-pl')})}else{Object.assign(e,{fin:val('e-fin'),lugar:val('e-lugar')})}return e}
+const durH=e=>{if(!e.hora||!e.fin)return 0;const[a,b]=e.hora.split(':').map(Number),[c,d]=e.fin.split(':').map(Number);return Math.max(0,(c*60+d-a*60-b)/60)};
+function icsOf(list){const z=v=>String(v||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),dt=(d,h)=>d.replace(/-/g,'')+'T'+h.replace(':','')+'00',st0=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jo.productions//CRM//ES','CALSCALE:GREGORIAN'];
+  list.filter(e=>e.fecha).forEach(e=>{L.push('BEGIN:VEVENT','UID:'+e.id+'@jo-crm','DTSTAMP:'+st0);
+   if(e.hora){const f=e.fin&&e.fin>e.hora?e.fin:(()=>{const[a,b]=e.hora.split(':').map(Number),t=Math.min(23*60+59,a*60+b+60);return p2(Math.floor(t/60))+':'+p2(t%60)})();L.push('DTSTART:'+dt(e.fecha,e.hora),'DTEND:'+dt(e.fecha,f))}
+   else L.push('DTSTART;VALUE=DATE:'+e.fecha.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(e.fecha,1).replace(/-/g,''));
+   L.push('SUMMARY:'+z(ATIPOS[e.tipo]+': '+evName(e)+(e.titulo&&cli(e.clientId)?' – '+cli(e.clientId).nombre:'')));if(e.lugar)L.push('LOCATION:'+z(e.lugar));
+   L.push('DESCRIPTION:'+z([(e.equipo||[]).length?'Equipo: '+e.equipo.join(', '):'',e.tipo==='post'?e.formato:'',e.tipo==='post'?(e.plataformas||[]).join(', '):'',e.notas].filter(Boolean).join('\n')),'END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+function planForm(){const m=ym(today());dState={plan:1};
+  openDlg('Planificar contenido del mes',`<p class="note" style="margin-top:0">Reparte las publicaciones de un cliente en el mes, con formatos y pilares alternados. Se crean como «Idea» para que el equipo las vaya completando.</p><div class="f">
+   ${fld('p-cli','Cliente','','select','',[['','Interno (jo.productions)'],...S.clients.filter(c=>c.estado==='Activo').map(c=>[c.id,c.nombre])])}${fld('p-mes','Mes',m,'month')}
+   ${fld('p-n','Número de publicaciones',8,'number')}${fld('p-hora','Hora de publicación','12:00','time')}
+   <div class="w"><span class="lbl">Días de publicación</span><div class="chk">${wdays.map((w,i)=>`<label><input type="checkbox" name="p-d" value="${i}" ${[1,3].includes(i)?'checked':''}>${w}</label>`).join('')}</div></div>
+   <div class="w"><span class="lbl">Formatos (se alternan)</span><div class="chk">${FORMATOS.map(f=>`<label><input type="checkbox" name="p-f" value="${f}" ${['Reel','Carrusel'].includes(f)?'checked':''}>${f}</label>`).join('')}</div></div>
+   <div class="w"><span class="lbl">Plataformas</span><div class="chk">${PLATS.map(f=>`<label><input type="checkbox" name="p-pl" value="${f}" ${f==='Instagram'?'checked':''}>${f}</label>`).join('')}</div></div>
+   ${fld('p-tour','Día de tournage para este contenido (opcional)','','date')}${fld('p-th','Hora del tournage','09:00','time')}
+   ${mcp?`<div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="p-n2" style="width:18px;height:18px;min-height:0"> Enviar también al calendario de Notion</label></div>`:''}
+   <p class="note w" id="pprev" style="margin:0"></p></div>`,`<span class="sp"></span><button class="btn pri" data-x="doplan">Crear plan</button>`);pprev()}
+function planDates(){const [y,m]=(val('p-mes')||ym(today())).split('-').map(Number),days=[...dlg.querySelectorAll('input[name="p-d"]:checked')].map(x=>+x.value),n=Math.max(0,Math.min(60,+val('p-n')||0)),out=[];
+  for(let d=new Date(y,m-1,1);d.getMonth()===m-1;d.setDate(d.getDate()+1)){const k=ds(d);if(k>=today()&&days.includes((d.getDay()+6)%7))out.push(k)}
+  if(!out.length||!n)return[];if(out.length<=n)return out;return Array.from({length:n},(_,i)=>out[Math.floor(i*out.length/n)])}
+function pprev(){const e=$('#pprev');if(!e)return;const d=planDates();e.innerHTML=d.length?`Se crearán <b>${d.length} publicaciones</b>: ${d.map(fd).join(', ')}.${+val('p-n')>d.length?' (No hay más días disponibles con esos días de la semana.)':''}`:'Elige al menos un día de la semana con fechas a partir de hoy.'}
+async function nPullCal(){if(nBusy)return;nState('Leyendo el calendario de contenido de Notion…',1);toast('Leyendo el calendario de Notion…');try{const rows=await nRows(st().nCal);let nw=0,up=0;
+  for(const r of rows){const ex=S.agenda.find(e=>e.notion&&pid(e.notion)===pid(r.url));const e=ex?{...ex}:{id:'n'+pid(r.url),tipo:'post',equipo:[]};e.notion=r.url;e.titulo=md(r['Contenido'])||'Contenido';
+   const f=r['date:Fecha publicación:start'];if(f){if(+r['date:Fecha publicación:is_datetime']===1&&String(f).includes('T')){const d=new Date(f);e.fecha=ds(d);e.hora=p2(d.getHours())+':'+p2(d.getMinutes())}else{e.fecha=String(f).slice(0,10);e.hora=e.hora&&e.fecha===ex?.fecha?e.hora:''}}else e.fecha='';
+   if(EST_POST.includes(r['Estado']))e.estado=r['Estado'];else e.estado=e.estado||'Idea';if(FORMATOS.includes(r['Formato']))e.formato=r['Formato'];if(PILARES.includes(r['Pilar']))e.pilar=r['Pilar'];
+   try{const pl=JSON.parse(r['Plataforma']||'[]');if(Array.isArray(pl))e.plataformas=pl}catch(_){}try{const cl=JSON.parse(r['Cliente']||'[]');const c=cl[0]&&S.clients.find(x=>x.notion&&pid(x.notion)===pid(cl[0]));if(c)e.clientId=c.id}catch(_){}
+   put('agenda',e);ex?up++:nw++}
+  const msg=`Calendario de Notion: ${nw} publicaciones nuevas, ${up} actualizadas.`;nState(msg);toast(msg)}catch(err){nState(nErr(err));toast(nErr(err))}}
+function nEvProps(e){const c=cli(e.clientId),p={'Contenido':evName(e),'Plataforma':JSON.stringify((e.plataformas||[]).filter(x=>PLATS.includes(x)))};if(EST_POST.includes(e.estado))p['Estado']=e.estado;if(e.formato)p['Formato']=e.formato;if(e.pilar)p['Pilar']=e.pilar;
+  if(e.fecha){if(e.hora){p['date:Fecha publicación:start']=new Date(e.fecha+'T'+e.hora+':00').toISOString();p['date:Fecha publicación:is_datetime']=1}else{p['date:Fecha publicación:start']=e.fecha;p['date:Fecha publicación:is_datetime']=0}}else p['date:Fecha publicación:start']=null;
+  if(c?.notion)p['Cliente']=[c.notion];return p}
+async function nPushEv(e,create,quiet){try{if(e.notion){await nCall('notion-update-page',{page_id:pid(e.notion),command:'update_properties',properties:nEvProps(e)});if(!quiet)toast('Actualizado en Notion')}
+  else if(create){const r=await nCall('notion-create-pages',{parent:{type:'data_source_id',data_source_id:st().nCal},pages:[{properties:nEvProps(e)}]});const u=r?.pages?.[0]?.url||r?.pages?.[0]?.id;if(!u)throw{message:'Notion no devolvió la página creada'};put('agenda',{...e,notion:u});if(!quiet)toast('Enviado al calendario de Notion')}return true}catch(err){toast(nErr(err));return false}}
 V.horas=()=>{
   const m=ym(today()),mes=S.horas.filter(h=>ym(h.fecha)===m),pend=hPend(),HP=sumH(pend),HR=sumH(mes),HF=sumH(mes.filter(h=>h.facturable));
   const last=dState?.hq||{},cl=S.clients.filter(c=>c.estado!=='Perdido').sort((a,b)=>a.nombre.localeCompare(b.nombre));
@@ -440,9 +550,9 @@ V.ajustes=()=>{const s=st();return head('Tarifa y <em>ajustes</em>','Tu tarifa s
   <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN'],['equipo','Equipo (nombres separados por comas)','w']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
   <div><label for="s-tva">IVA (%)</label><input id="s-tva" data-s="tva" type="number" step="0.1" value="${esc(s.tva)}"></div><div><label for="s-tvaOn">¿Inscrito en el IVA?</label><select id="s-tvaOn" data-s="tvaOn"><option value="false" ${!s.tvaOn?'selected':''}>No</option><option value="true" ${s.tvaOn?'selected':''}>Sí, facturar con IVA</option></select></div></div>
   <p class="note">En Suiza la inscripción es obligatoria al superar 100 000 CHF de cifra de negocio anual. Tu objetivo (${chf(coste()*12)}) la supera: confírmalo con tu contable.</p></div></div>
-  <div class="card" style="margin-bottom:22px"><h2>Notion</h2><p class="note">Notion es tu base de datos de referencia: los clientes viven en «👥 CRM · Clientes & Prospectos», el catálogo en «Catalogue de prestations» y las facturas en «💰 Finanzas». Desde aquí traes los datos al CRM; al guardar un cliente o una factura enlazados, el cambio vuelve a Notion.</p>
-  <div class="acts"><button class="btn pri" data-a="n-cli">Traer clientes de Notion</button><button class="btn" data-a="n-cat">Traer catálogo de Notion</button></div><p class="note" id="nstat" role="status">${esc(nMsg||(mcp?'Conectado. Pulsa un botón para sincronizar.':'Notion solo funciona con el CRM abierto en claude.ai, con el conector de Notion añadido.'))}</p>
-  <details><summary class="note">Bases de Notion (avanzado)</summary><div class="f">${[['nCli','ID base de clientes'],['nCat','ID catálogo'],['nFin','ID base de facturas']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}</div></details></div>
+  <div class="card" style="margin-bottom:22px"><h2>Notion</h2><p class="note">Notion es tu base de datos de referencia: los clientes viven en «👥 CRM · Clientes & Prospectos», el catálogo en «Catalogue de prestations», las publicaciones en «📅 Calendario de contenido» y las facturas en «💰 Finanzas». Desde aquí traes los datos al CRM; al guardar un cliente o una factura enlazados, el cambio vuelve a Notion.</p>
+  <div class="acts"><button class="btn pri" data-a="n-cli">Traer clientes de Notion</button><button class="btn" data-a="n-cat">Traer catálogo de Notion</button><button class="btn" data-a="n-cal">Traer calendario de contenido</button></div><p class="note" id="nstat" role="status">${esc(nMsg||(mcp?'Conectado. Pulsa un botón para sincronizar.':'Notion solo funciona con el CRM abierto en claude.ai, con el conector de Notion añadido.'))}</p>
+  <details><summary class="note">Bases de Notion (avanzado)</summary><div class="f">${[['nCli','ID base de clientes'],['nCat','ID catálogo'],['nCal','ID calendario de contenido'],['nFin','ID base de facturas']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}</div></details></div>
   <div class="card"><h2>Copia de seguridad</h2><p class="note">${db?'Tus datos se guardan en la nube de este artefacto y te siguen en todos tus dispositivos.':'Tus datos se guardan solo en este navegador. Descarga una copia con regularidad.'}</p><div class="acts"><button class="btn" data-a="export">Descargar copia (JSON)</button><button class="btn" data-a="copyjson">Copiar JSON</button><button class="btn" data-a="import">Importar copia</button></div></div>`};
 
 /* ---------- formularios ---------- */
@@ -640,7 +750,13 @@ document.addEventListener('click',e=>{
   if(a==='addh'){const h=+String(val('hq-h')).replace(',','.');if(!(h>0))return toast('Indica las horas');const e={id:uid(),t:Date.now(),fecha:val('hq-fecha')||today(),clientId:val('hq-cli'),persona:val('hq-per'),horas:h,tarea:val('hq-t').trim(),facturable:val('hq-fac')==='1'};dState={...(dState||{}),hq:{fecha:e.fecha,clientId:e.clientId,persona:e.persona,facturable:e.facturable}};put('horas',e);toast(hrs(h)+' h registradas');setTimeout(()=>$('#hq-h')?.focus(),0)}
   if(a==='delh')remove('horas',e.target.closest('[data-h]').dataset.h);
   if(a==='facth'){const cid=e.target.closest('[data-c]').dataset.c,ps=hPend().filter(h=>h.clientId===cid).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||''));if(!ps.length)return;const v=ventaH(),inv=newInv(cid,ps.map(h=>({desc:`${h.tarea||'Travail'} – ${fd(h.fecha)}${h.persona?' ('+h.persona+')':''}`,qty:+h.horas,u:'h',precio:v})));put('invoices',inv);ps.forEach(h=>put('horas',{...h,invoiceId:inv.id}));invForm(inv);toast('Factura en borrador creada con '+hrs(sumH(ps))+' h')}
-  if(a==='n-cli')nPullCli();if(a==='n-cat')nPullCat();
+  if(a==='n-cli')nPullCli();if(a==='n-cat')nPullCat();if(a==='n-cal')nPullCal();
+  if(a==='newev')evForm();if(a==='plan')planForm();
+  if(a==='a-prev'||a==='a-next'){const[y,m]=aMonth.split('-').map(Number),d=new Date(y,m-1+(a==='a-next'?1:-1),1);aMonth=ds(d).slice(0,7);render()}
+  if(a==='a-hoy'){aMonth=ym(today());render()}
+  if(a==='a-ics')save('agenda-'+aMonth+'.ics',icsOf(S.agenda.filter(e=>ym(e.fecha)===aMonth&&e.estado!=='Cancelado'&&evOk(e))));
+  {const pe=e.target.closest('[data-ev]');if(pe&&!dlg.contains(pe)){evForm(S.agenda.find(x=>x.id===pe.dataset.ev));return}
+   const dy=e.target.closest('[data-day]');if(dy&&!a){const n={id:uid(),tipo:aFil!=='todo'?aFil:'tournage',fecha:dy.dataset.day,equipo:[],plataformas:['Instagram']};evForm(n)}}
   if(a==='importcat'){BASE.forEach(s=>put('services',{...s}));toast('Catálogo importado')}
   if(a==='export')save('jo-crm-copia-'+today()+'.json',JSON.stringify(S,null,1));if(a==='copyjson')copy(JSON.stringify(S));
   if(a==='import')openDlg('Importar copia','<label for="imp" class="note">Pega aquí el JSON de una copia o elige el archivo.</label><textarea id="imp" style="min-height:200px"></textarea><input type="file" id="impf" accept=".json" style="margin-top:10px">','<button class="btn pri" data-x="doimp">Importar (añade y reemplaza por id)</button>');
@@ -662,6 +778,15 @@ dlg.addEventListener('click',e=>{
   if(x==='savesvc'){const s=D.s;Object.assign(s,{nombre:val('v-nombre').trim()||'Servicio',cat:val('v-cat'),unidad:val('v-unidad'),horas:+val('v-horas')||0,externos:+val('v-ext')||0,cobrado:val('v-cob')?+val('v-cob'):null,inc:val('v-inc'),noinc:val('v-no')});put('services',s);dlg.close()}
   if(x==='delsvc'){remove('services',D.s.id);dlg.close()}
   if(x==='iadd'){readInv();D.i.lineas.push({desc:'',qty:1,precio:0});drawIL()}
+  if(x==='saveev'||x==='n-ev'){const ev=readEv();if(!ev.fecha&&ev.tipo!=='post')return toast('Indica la fecha');put('agenda',ev);dlg.close();toast('Guardado en la agenda');if(x==='n-ev')nPushEv(ev,true);else if(ev.notion&&mcp)nPushEv(ev)}
+  if(x==='delev'){remove('agenda',D.e.id);dlg.close()}
+  if(x==='ev-ics'){const ev=readEv();save((ATIPOS[ev.tipo]+'-'+evName(ev)).replace(/[^\w-]+/g,'_').slice(0,50)+'.ics',icsOf([ev]))}
+  if(x==='ev-h'){const ev=readEv(),h=durH(ev)||4,ps=ev.equipo.length?ev.equipo:[equipo()[0]||''];ps.forEach(pn=>put('horas',{id:uid(),t:Date.now(),fecha:ev.fecha,clientId:ev.clientId,persona:pn,horas:h,tarea:'Tournage: '+evName(ev),facturable:false}));ev.horasReg=true;put('agenda',ev);dlg.close();toast(`${hrs(h*ps.length)} h registradas (${ps.length} persona${ps.length>1?'s':''}) en Horas, como incluidas en el presupuesto`)}
+  if(x==='doplan'){const dts=planDates();if(!dts.length)return toast('No hay fechas para ese plan');const cid=val('p-cli'),c=cli(cid),fs=[...dlg.querySelectorAll('input[name="p-f"]:checked')].map(i=>i.value),pls=[...dlg.querySelectorAll('input[name="p-pl"]:checked')].map(i=>i.value),h=val('p-hora'),tour=val('p-tour'),toN=$('#p-n2')?.checked;
+   const F=fs.length?fs:['Post'],made=dts.map((d,i)=>({id:uid(),tipo:'post',clientId:cid,fecha:d,hora:h,estado:'Idea',formato:F[i%F.length],pilar:PILARES[i%PILARES.length],plataformas:pls,equipo:[],titulo:`${F[i%F.length]} ${i+1}`}));
+   made.forEach(ev=>put('agenda',ev));if(tour)put('agenda',{id:uid(),tipo:'tournage',clientId:cid,fecha:tour,hora:val('p-th')||'09:00',fin:'13:00',estado:'Previsto',equipo:[],titulo:'Tournage contenido del mes',notas:SHOT});
+   dlg.close();aMonth=dts[0].slice(0,7);if(view!=='agenda')location.hash='agenda';else render();toast(`${made.length} publicaciones planificadas${tour?' y un tournage':''}`);
+   if(toN&&mcp){(async()=>{let ok=0;for(const ev of made){if(await nPushEv(ev,true,true))ok++;else break}toast(`${ok} de ${made.length} enviadas al calendario de Notion`)})()}}
   if(x==='saveinv'){const i=readInv();put('invoices',i);dlg.close();toast('Factura guardada');if(i.notion&&mcp)nPushInv(i)}
   if(x==='delinv'){remove('invoices',D.i.id);dlg.close()}
   if(x==='copyinv'){const i=readInv(),t=invTot(i);copy(`Facture ${i.num} – ${cli(i.clientId)?.nombre||''}\n`+i.lineas.map(l=>`${l.desc}: CHF ${num(l.qty*l.precio)}.–`).join('\n')+`\nTotal${i.tva?' TTC':''}: CHF ${t.ttc.toFixed(2)}\nÉchéance : ${frD(i.vence)}${st().iban?'\nIBAN '+st().iban:''}`)}
@@ -680,15 +805,17 @@ dlg.addEventListener('input',e=>{const t=e.target,D=dState;
   if(t.dataset.lm!=null)D.c.lineas[+t.dataset.lm].motivo=t.value;
   if(t.dataset.id!=null)D.i.lineas[+t.dataset.id].desc=t.value;if(t.dataset.iq!=null)D.i.lineas[+t.dataset.iq].qty=+t.value||0;if(t.dataset.ip!=null)D.i.lineas[+t.dataset.ip].precio=+t.value||0;
   if(D?.i&&$('#iprev')){readInv();$('#iprev').innerHTML=invDoc(D.i)}
-  if(t.id==='v-horas'||t.id==='v-ext')vcalc();if(t.id?.startsWith('k-'))kprev();
+  if(t.id==='v-horas'||t.id==='v-ext')vcalc();if(t.id?.startsWith('p-')||t.name?.startsWith('p-'))pprev();if(t.id?.startsWith('k-'))kprev();
 });
 dlg.addEventListener('change',e=>{const t=e.target;
   if(t.id==='addsvc'&&t.value){const s=svc(t.value);dState.c.lineas.push({sid:s.id,nombre:s.nombre,unidad:s.unidad,horas:s.horas,precio:calcP(s.horas,s.externos),motivo:''});t.value='';drawLines()}
   if(t.id==='impf'&&t.files[0])t.files[0].text().then(x=>{$('#imp').value=x});
   if(t.id?.startsWith('k-'))kprev();
+  if(t.id==='e-tipo'){const ev=readEv();if(ev.tipo==='post'&&!EST_POST.includes(ev.estado))ev.estado='Idea';if(ev.tipo!=='post'&&!EST_EV.includes(ev.estado))ev.estado='Previsto';if(ev.notas===SHOT&&ev.tipo!=='tournage')ev.notas='';evForm(ev)}
+  if(t.name==='p-d'||t.name==='p-f'||t.id==='p-mes')pprev();
 });
 $('#main').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){cFilter=t.value;render()}if(t.id==='ch'||t.id==='ce')calcRes()});
-$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='hq-cli'){const c=cli(t.value);$('#hq-fac').value=!t.value||(c?.lineas||[]).some(isRec)&&!(c.lineas||[]).some(l=>!isRec(l))?'0':'1'}if(t.id==='cmode'){cMode=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='hq-cli'){const c=cli(t.value);$('#hq-fac').value=!t.value||(c?.lineas||[]).some(isRec)&&!(c.lineas||[]).some(l=>!isRec(l))?'0':'1'}if(t.id==='cmode'){cMode=t.value;render()}if(t.id==='a-fil'){aFil=t.value;render()}if(t.id==='a-per'){aPer=t.value;render()}if(t.id==='a-cli'){aCli=t.value;render()}if(t.id==='a-mode'){aMode=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
 let drag=null;
 $('#main').addEventListener('dragstart',e=>{const c=e.target.closest('.cc');if(c){drag=c.dataset.cli;e.dataTransfer.effectAllowed='move'}});
 $('#main').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
