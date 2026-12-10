@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jo.productions CRM</title>
+<meta name="claude:search" content="CRM y panel de gestión para una agencia de marketing: clientes con sus redes sociales y servicios contratados, catálogo de servicios con calculadora de precios por hora, facturas con IVA suiza, contratos de clientes y de freelance. Barra lateral azul marino con acentos bronce, tablero tipo kanban para el embudo de ventas y tarjetas de indicadores como ingresos recurrentes y capacidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for an agency owner: calm, exact, money first
+   IDEA the agency's own internal pricing document (navy, bronze, serif figures) turned into a working ledger
+   PICTURE the live month: revenue vs. target bars, capacity gauge, pipeline board
+   COLOUR white ground, navy #1d2b45 sidebar field, bronze #a8865a accent, red/green for money signals
+   TYPE Source Serif 4 for titles and big figures + Inter for everything else
+   LAYOUT navy sidebar + main column on laptop; top scrolling tabs and stacked cards on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--paper:light-dark(#f5f3ee,#161e2e);--ink:light-dark(#1b2232,#e9e6df);--mute:light-dark(#5b6272,#9ca5b7);--line:light-dark(#e4e0d6,#273248);--navy:light-dark(#1d2b45,#111a2c);--bronze:#a8865a;--bz:light-dark(#8a6a40,#c9a877);--good:light-dark(#2d7a57,#5fbf8f);--bad:light-dark(#b2433a,#ec7d70);--warn:light-dark(#a8741f,#e0b25e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;text-wrap:balance}
+h2{font-size:22px;line-height:1.2}
+h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100%}
+nav.side{background:var(--navy);color:#e9e4d8;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-family:"Source Serif 4",Georgia,serif;font-size:22px;color:#fff;padding:0 10px 18px}
+.brand b{color:var(--bronze);font-weight:600}
+nav.side a{color:#d6d0c2;text-decoration:none;padding:10px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+nav.side a:hover{background:#ffffff14}
+nav.side a.on{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--bronze)}
+nav.side .cnt:empty{display:none}
+nav.side .cnt{font-size:12px;background:#ffffff22;border-radius:10px;padding:1px 8px}
+.sync{margin-top:auto;font-size:13px;color:#b7b0a1;padding:10px}
+main{padding:28px max(4vw,16px) 60px;max-width:1320px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer}
+.btn:hover{border-color:var(--bz)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.pri:hover{background:color-mix(in srgb,var(--navy) 85%,var(--bronze))}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.btn.del{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5em,1fr));border-top:2px solid var(--navy);border-bottom:1px solid var(--line);margin-bottom:26px}
+.kpi{padding:16px 16px 14px 0;border-right:1px solid var(--line);padding-left:16px}
+.kpi:first-child{padding-left:0}
+.kpi:last-child{border-right:0}
+.fig-n{font-size:clamp(26px,2.6vw,34px);line-height:1.1;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .d{font-size:13px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}.wn{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-bottom:22px}
+.card{background:var(--paper);border-radius:12px;padding:18px 20px}
+.card h2{margin-bottom:12px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:26px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:4px;position:relative}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:4px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar .f.cur{background:var(--bronze)}
+.bar .goal{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.bar .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{font-size:13px;color:var(--mute);margin-top:10px}
+.gauge{height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;margin:8px 0 4px}
+.gauge i{display:block;height:100%;background:var(--good)}
+.alerts{list-style:none;margin:0;padding:0}
+.alerts li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.alerts li:first-child{border-top:0}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--warn)}
+.dot.r{background:var(--bad)}.dot.g{background:var(--good)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--paper);border-radius:10px;padding:10px;min-height:180px}
+.col.over{outline:2px dashed var(--bronze)}
+.col h3{font-family:Inter,sans-serif;font-size:14px;font-weight:600;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.col h3 span{color:var(--mute);font-weight:400}
+.cc{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.cc:hover{border-color:var(--bz)}
+.cc b{display:block}
+.cc small{color:var(--mute);display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;border-bottom:2px solid var(--navy);padding:8px 8px}
+.tbl td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--paper)}
+.n{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;background:var(--paper);white-space:nowrap;border:1px solid var(--line)}
+.chip.g{color:var(--good);border-color:currentColor}.chip.r{color:var(--bad);border-color:currentColor}.chip.w{color:var(--warn);border-color:currentColor}.chip.b{color:var(--bz);border-color:currentColor}
+.scroll{overflow-x:auto}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;font-size:16px;min-height:42px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.tools input{max-width:280px}
+.tools select{width:auto}
+.empty{padding:34px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.empty .btn{margin-top:12px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center}
+.calc .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.calc label,.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.f .w{grid-column:1/-1}
+.f h3{grid-column:1/-1;margin-top:8px;border-top:1px solid var(--line);padding-top:14px}
+dialog{border:0;border-radius:14px;padding:0;width:min(820px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0b1220a6}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);z-index:2;gap:10px}
+.db{padding:18px 22px}
+.df{position:sticky;bottom:0;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line)}
+.df .sp{margin-right:auto}
+.lines .ln{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 2.6em;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.lines .ln small{display:block;font-size:12.5px;margin-top:2px}
+.ln input{min-height:38px}
+.doc{background:#fff;color:#1b2232;border:1px solid var(--line);border-radius:8px;padding:28px;font-size:14px}
+.doc pre{white-space:pre-wrap;font:inherit;margin:0}
+.soc a{color:var(--bz);margin-right:10px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:50;max-width:92vw}
+.toast button{background:none;border:1px solid #fff6;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+.note{font-size:13px;color:var(--mute)}
+.why{background:var(--paper);border-left:3px solid var(--bronze);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 18px;font-size:14px}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav.side{position:sticky;height:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:5;gap:2px}.brand{padding:10px 8px;font-size:18px;flex:none}nav.side a{flex:none;white-space:nowrap}nav.side a.on{box-shadow:inset 0 -3px 0 var(--bronze)}.sync{display:none}.grid2,.calc{grid-template-columns:1fr}}
+@media(max-width:600px){.f{grid-template-columns:1fr}.kpi{border-right:0;padding-left:0;border-bottom:1px solid var(--line)}.calc .res{grid-template-columns:1fr 1fr}.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}.dh,.db,.df{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){.bar .f{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav">
+  <div class="brand">jo<b>.</b>productions</div>
+  <a href="#panel" data-v="panel">Panel</a>
+  <a href="#clientes" data-v="clientes">Clientes <span class="cnt" id="c-cl"></span></a>
+  <a href="#servicios" data-v="servicios">Servicios y precios</a>
+  <a href="#facturas" data-v="facturas">Facturas <span class="cnt" id="c-fa"></span></a>
+  <a href="#contratos" data-v="contratos">Contratos</a>
+  <a href="#equipo" data-v="equipo">Freelances</a>
+  <a href="#ajustes" data-v="ajustes">Tarifa y ajustes</a>
+  <div class="sync" id="sync">Cargando datos…</div>
+</nav>
+<main id="main"><p class="note">Cargando el CRM…</p></main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" type="button">Deshacer</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>{n=Math.round(+n||0);const s=Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (n<0?'−':'')+s};
+const chf=n=>num(n)+' CHF';
+const p2=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ds(new Date());
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):'—'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
+const CATS=['Sitio web','Vídeo','Foto','Redes sociales','Publicidad','Automatización','IRIS'];
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'',ide:'',iban:'',email:'',tel:'',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50};
+/* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
+const BASE=[
+['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
+['s02','Sitio versión ligera (recorrido de pedido + ficha Google)','Sitio web','forfait',14,1300,1790,'Recorrido de pedido con carrito real, corrección de la ficha Google. Pago en dos veces.','Mantenimiento anual, sesión de fotos y vídeo, reforma completa del diseño.'],
+['s03','Página dedicada + venta en línea (24 referencias)','Sitio web','forfait',23,990,2950,'Página separada, gama, 24 fichas retocadas, recorrido de pedido probado, formulario, píxel Meta y GA4.','Presupuesto publicitario, Google Ads, fotos nuevas, vídeos de demostración.'],
+['s04','Puesta a punto de tienda en línea (limpieza, 6 fichas, medición)','Sitio web','forfait',19,1500,2450,'Limpieza y seguridad, 6 fichas, recorrido de compra probado, medición Meta y GA4, visibilidad Google. 2 a 3 semanas.','Visuales mensuales, campañas, presupuesto publicitario.'],
+['s05','Landing page (una página, formulario y seguimiento)','Sitio web','forfait',10,null,1290,'Una página con una sola acción, textos retocados, formulario o WhatsApp, seguimiento de solicitudes.','Redacción completa desde cero, fotos o vídeos, publicidad.'],
+['s06','Mantenimiento anual del sitio','Sitio web','año',12,600,1550,'Actualización de fotos, buen funcionamiento, seguimiento de palabras clave.','Reforma, contenidos nuevos importantes, publicidad. Lo de fuera se cobra por horas.'],
+['s07','Mantenimiento mensual WordPress','Sitio web','mes',1.5,150,200,'Actualizaciones, copias de seguridad, seguridad, vigilancia, 1 h/mes de cambios. Sin permanencia.','Páginas nuevas, reforma, más de 1 h/mes.'],
+['s08','Ficha Google (creación o corrección)','Sitio web','forfait',3,null,390,'Ficha, categorías, descripción, horarios, palabras clave, fotos del cliente.','Gestión continua de reseñas, Google Ads.'],
+['s09','Jornada de rodaje + montaje (vídeo + 2 a 3 cortos)','Vídeo','forfait',31,1200,3950,'Preparación, rodaje en 2 medias jornadas, vídeo largo horizontal y vertical, 2-3 cortos, subtítulos FR, música libre, 2 rondas, desplazamientos en el cantón de Friburgo.','Rodaje adicional, desplazamientos fuera del cantón, música comercial, difusión publicitaria.'],
+['s10','Media jornada de rodaje (4 a 6 vídeos cortos)','Vídeo','forfait',13.5,650,1750,'Media jornada, 4-6 vídeos cortos y carta de colores, archivos listos para redes, sitio y campañas.','Más de media jornada, más de seis vídeos.'],
+['s11','Cobertura en vídeo de un evento (20 a 30 s)','Vídeo','forfait',11.5,650,1490,'Cámara 8:30-13:00, película 9:16, música, etalonaje, una serie de retoques, entrega en 7 días.','Otros formatos, imágenes brutas, más tiempo de rodaje.'],
+['s12','Montaje de un reel (20 a 40 s, imágenes entregadas)','Vídeo','forfait',2.5,null,350,'Montaje, ritmo, música libre, subtítulos, 9:16, una serie de correcciones.','Rodaje, guion detallado, animaciones especiales.'],
+['s13','Contenido mensual: 1 rodaje, 4 reels y 8 fotos','Vídeo','mes',14.5,650,1850,'Rodaje en el lugar, 4 reels y 8 fotos retocadas para Instagram y Facebook. Sin permanencia.','Textos, calendario y publicación, campañas, mensajes privados.'],
+['s14','Pack de 8 reels al mes (rodaje + montaje)','Vídeo','mes',22.5,null,2890,'Un rodaje al mes, 8 reels con subtítulos, formatos verticales.','Publicación, gestión de redes, publicidad.'],
+['s15','Sesión de fotos y vídeo en el lugar','Foto','forfait',16.5,750,2150,'Fotos de productos y local, un vídeo para el sitio, formatos para redes.','Definir en el devis cantidad de fotos y duración del vídeo.'],
+['s16','Sesión de fotos (media jornada)','Foto','forfait',7,null,950,'Media jornada de fotos, selección y retoque, entrega digital.','Vídeo, cesión de derechos ampliada, desplazamiento fuera del cantón.'],
+['s17','Gestión de redes sociales (textos, calendario, publicación, balance)','Redes sociales','mes',11.5,null,1490,'Textos, calendario, publicación en Instagram y Facebook, balance mensual.','Creación de vídeo y foto, publicidad, mensajes privados.'],
+['s18','Puesta en marcha de campañas Meta','Publicidad','forfait',9,390,1190,'Cuenta publicitaria y píxel, públicos, visuales y textos de partida, campañas, pruebas.','Presupuesto publicitario (lo paga el cliente a Meta), gestión mensual.'],
+['s19','Gestión mensual de campañas Meta','Publicidad','mes',5,450,690,'Seguimiento Facebook e Instagram, ajustes, informe mensual. Sin permanencia.','Presupuesto publicitario, creación de visuales, puesta en marcha.'],
+['s20','Automatización WhatsApp + reserva de citas','Automatización','forfait',16,null,2190,'WhatsApp Business, asistente de preguntas frecuentes, reservas conectadas a la agenda, pruebas.','Suscripciones del cliente, alto volumen, integraciones a medida.'],
+['s21','Asistente automático 24 h/24: seguimiento mensual','Automatización','mes',2,null,290,'Seguimiento de conversaciones, respuestas actualizadas, corrección de errores, informe simple.','Recorridos o integraciones nuevas.'],
+['s22','IRIS Essential: puesta en marcha','IRIS','forfait',14,990,1490,'Auditoría, reparación del recorrido de reserva, WhatsApp, asistente. Compromiso 3 meses.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.'],
+['s23','IRIS Essential: mensual','IRIS','mes',4,690,690,'Gestionar y responder: conversaciones WhatsApp, respuestas, informe mensual.','Generación de solicitudes, contenido, publicidad.'],
+['s24','IRIS Acquisition: puesta en marcha','IRIS','forfait',27,1490,2790,'Todo Essential + embudo de solicitudes, secuencias de seguimiento, recordatorios, píxel Meta y GA4. Compromiso 3 meses.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.'],
+['s25','IRIS Acquisition: mensual','IRIS','mes',10,990,1490,'Generar y agendar: solicitudes, seguimientos automáticos, optimización de la página, informe.','Presupuesto publicitario, rodaje (complemento), garantía de ventas.'],
+['s26','IRIS Performance: puesta en marcha','IRIS','forfait',39,1990,3990,'Todo Acquisition + seguimiento de ventas y presupuestos, panel de control, preparación de campañas. Compromiso 6 meses.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.'],
+['s27','IRIS Performance: mensual','IRIS','mes',19,1490,2690,'Convertir y medir: campañas Meta o Google, seguimiento de ventas, informe con resultados.','Presupuesto publicitario, contenido audiovisual, garantía de ventas.']
+].map(([id,nombre,cat,unidad,horas,cobrado,rec,inc,noinc])=>({id,nombre,cat,unidad,horas,externos:0,cobrado,rec,inc,noinc}));
+
+const COLS=['clients','services','invoices','contracts','freelancers'];
+const S={clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
+let db=null,dl=null,undo=null;
+const LS='jo-crm-v1';
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){COLS.forEach(c=>S[c]=d[c]||[]);S.settings={...DEF_SET,...d.settings}}}catch(e){}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* ---------- precios ---------- */
+const st=()=>S.settings;
+const coste=()=>(+st().ingreso+ +st().cargas+ +st().fijos);
+const rateRaw=()=>coste()*12/(+st().horasAnio||1);
+const rate=()=>+st().tarifa||Math.ceil(rateRaw()/10)*10;
+const r10=n=>Math.round(n/10)*10;
+const calcP=(h,ext)=>r10((h*rate()+(+ext||0))*(1+st().margen/100));
+const sueloP=(h,ext)=>r10(h*rateRaw()+(+ext||0));
+const capMes=()=>st().horasAnio/12;
+const svc=id=>S.services.find(s=>s.id===id);
+const cli=id=>S.clients.find(c=>c.id===id);
+const fl=id=>S.freelancers.find(f=>f.id===id);
+const isRec=l=>l.unidad==='mes';
+const mrr=()=>S.clients.filter(c=>c.estado==='Activo').flatMap(c=>c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0);
+const hrsRec=()=>S.clients.filter(c=>c.estado==='Activo').flatMap(c=>c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.horas||0),0);
+const valCli=c=>(c.lineas||[]).reduce((a,l)=>a+(+l.precio||0)*(isRec(l)?(+c.meses||3):1),0);
+const invTot=i=>{const ht=(i.lineas||[]).reduce((a,l)=>a+(+l.qty||0)*(+l.precio||0),0);const tva=i.tva?Math.round(ht*st().tva)/100:0;return{ht,tva,ttc:ht+tva}};
+const invEstado=i=>i.estado==='enviada'&&i.vence&&i.vence<today()?'vencida':i.estado;
+const ym=s=>s?s.slice(0,7):'';
+const lowFlag=l=>{const s=svc(l.sid);return s&&+l.precio<sueloP(l.horas??s.horas,s.externos)&&!l.motivo};
+
+/* ---------- datos ---------- */
+const sync=t=>{$('#sync').textContent=t};
+async function put(col,item){const a=S[col],i=a.findIndex(x=>x.id===item.id);i<0?a.push(item):a[i]=item;render();if(db){try{await db.collection(col).doc(item.id).set(JSON.parse(JSON.stringify(item)))}catch(e){toast('No se guardó: '+(e.message||e.code))}}else saveLocal()}
+async function remove(col,id){const it=S[col].find(x=>x.id===id);S[col]=S[col].filter(x=>x.id!==id);render();toast('Eliminado',()=>put(col,it));if(db){try{await db.collection(col).doc(id).delete()}catch(e){toast('No se eliminó: '+(e.message||e.code))}}else saveLocal()}
+async function putSet(){render();if(db){try{await db.doc('settings/main').set({...S.settings})}catch(e){toast('No se guardó: '+(e.message||e.code))}}else saveLocal()}
+function toast(m,fn){$('#tmsg').textContent=m;undo=fn||null;$('#tundo').style.display=fn?'':'none';const t=$('#toast');t.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',fn?6000:3500)}
+$('#tundo').onclick=()=>{if(undo)undo();undo=null;$('#toast').style.display='none'};
+
+/* ---------- vistas ---------- */
+const V={};let view='panel',cFilter='',cMode=innerWidth<600?'list':'board';
+function render(){
+  $('#c-cl').textContent=S.clients.filter(c=>c.estado==='Activo').length||'';
+  const pend=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i))).length;$('#c-fa').textContent=pend||'';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  const ae=document.activeElement,keep=ae&&ae.id==='q'?[ae.selectionStart]:null;
+  $('#main').innerHTML=(V[view]||V.panel)();
+  if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(keep[0],keep[0])}}
+  if(view==='servicios')calcRes();
+}
+const head=(t,p,acts='')=>`<div class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div><div class="acts">${acts}</div></div>`;
+
+V.panel=()=>{
+  const now=today(),m=ym(now),obj=coste();
+  const months=[];for(let k=5;k>=0;k--){const d=pd(now);d.setDate(1);d.setMonth(d.getMonth()-k);months.push(ds(d).slice(0,7))}
+  const fact=k=>S.invoices.filter(i=>i.estado!=='borrador'&&ym(i.fecha)===k).reduce((a,i)=>a+invTot(i).ht,0);
+  const vals=months.map(fact),max=Math.max(obj,...vals)*1.08;
+  const cobr=S.invoices.filter(i=>i.estado==='pagada'&&ym(i.pagada||i.fecha)===m).reduce((a,i)=>a+invTot(i).ht,0);
+  const pendI=S.invoices.filter(i=>['enviada','vencida'].includes(invEstado(i)));
+  const venc=pendI.filter(i=>invEstado(i)==='vencida');
+  const pipe=S.clients.filter(c=>['Prospecto','Propuesta','Negociación'].includes(c.estado));
+  const M=mrr(),H=hrsRec(),cap=capMes(),pc=Math.round(H/cap*100);
+  const al=[];
+  venc.forEach(i=>al.push(['r',`Factura ${esc(i.num)} vencida: ${esc(cli(i.clientId)?.nombre||'')}, ${chf(invTot(i).ttc)}`,'#facturas']));
+  S.contracts.filter(c=>c.fin&&c.estado==='firmado'&&c.fin>=now&&c.fin<=addDays(now,30)).forEach(c=>al.push(['w',`Contrato «${esc(c.titulo)}» termina el ${fd(c.fin)}: preparar renovación`,'#contratos']));
+  S.clients.filter(c=>c.proxFecha&&c.proxFecha<=now&&!['Perdido'].includes(c.estado)).forEach(c=>al.push(['w',`${esc(c.nombre)}: ${esc(c.proxAccion||'próxima acción')} (${fd(c.proxFecha)})`,'#clientes']));
+  S.clients.forEach(c=>(c.lineas||[]).filter(lowFlag).forEach(l=>al.push(['w',`${esc(c.nombre)}: «${esc(l.nombre)}» bajo el precio suelo sin motivo apuntado`,'#clientes'])));
+  if(pc>85)al.push(['r',`Capacidad al ${pc} %: los servicios mensuales ya ocupan ${num(H)} de ${num(cap)} h facturables`,'#servicios']);
+  const toGen=S.clients.filter(c=>c.estado==='Activo'&&(c.lineas||[]).some(isRec)&&!S.invoices.some(i=>i.auto===c.id+'-'+m)).length;
+  if(toGen)al.push(['g',`${toGen} cliente(s) con cuota mensual sin factura de ${MES[+m.slice(5)-1]}: pulsa «Generar facturas del mes»`,'#facturas']);
+  const fm=vals[5];
+  return head(fm>=obj?'Mes cubierto: objetivo alcanzado':`Faltan ${chf(Math.max(0,obj-fm))} para el objetivo del mes`,`Objetivo mensual ${chf(obj)} (ingreso + cargas + gastos fijos). Ingreso recurrente activo: ${chf(M)} al mes.`,`<button class="btn" data-a="gen">Generar facturas del mes</button><button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
+  `<div class="kpis">
+   <div class="kpi"><div class="l">Recurrente mensual</div><div class="fig-n">${num(M)}</div><div class="d ${M>=obj?'up':'wn'}">${Math.round(M/obj*100)} % del objetivo</div></div>
+   <div class="kpi"><div class="l">Facturado este mes</div><div class="fig-n">${num(fm)}</div><div class="d ${fm>=vals[4]?'up':'dn'}">${fm>=vals[4]?'+':''}${num(fm-vals[4])} vs. mes anterior</div></div>
+   <div class="kpi"><div class="l">Pendiente de cobro</div><div class="fig-n">${num(pendI.reduce((a,i)=>a+invTot(i).ttc,0))}</div><div class="d ${venc.length?'dn':'up'}">${venc.length?venc.length+' vencida(s)':'nada vencido'}</div></div>
+   <div class="kpi"><div class="l">Embudo abierto</div><div class="fig-n">${num(pipe.reduce((a,c)=>a+valCli(c),0))}</div><div class="d">${pipe.length} oportunidad(es)</div></div>
+   <div class="kpi"><div class="l">Cobrado este mes</div><div class="fig-n">${num(cobr)}</div><div class="d">CHF sin IVA</div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Facturación de los últimos 6 meses</h2><div class="bars">${months.map((k,i)=>`<div class="bar"><span>${MES[+k.slice(5)-1]} ${k.slice(2,4)}</span><div class="t"><div class="f ${i===5?'cur':''}" style="width:${vals[i]/max*100}%"></div><div class="goal" style="left:${obj/max*100}%"></div></div><span class="v">${chf(vals[i])}</span></div>`).join('')}</div><div class="legend">Línea roja: objetivo de ${chf(obj)}. Solo facturas enviadas o pagadas, sin IVA.</div></div>
+   <div class="card"><h2>Capacidad del mes</h2><div class="fig-n">${num(H)} <span style="font-size:18px">de ${num(cap)} h</span></div><div class="gauge"><i style="width:${Math.min(100,pc)}%;background:var(${pc>85?'--bad':pc>65?'--warn':'--good'})"></i></div><p class="note">Horas que ya consumen las cuotas mensuales activas. Te quedan ${num(Math.max(0,cap-H))} h para proyectos puntuales, prospección no incluida.</p>
+   <h2 style="margin-top:18px">Avisos</h2><ul class="alerts">${al.length?al.map(a=>`<li><span class="dot ${a[0]}"></span><a href="${a[2]}" style="color:inherit">${a[1]}</a></li>`).join(''):'<li><span class="dot g"></span>Todo al día.</li>'}</ul></div>
+  </div>
+  <div class="card"><h2>Próximas acciones comerciales</h2>${(()=>{const l=S.clients.filter(c=>c.proxFecha&&c.estado!=='Perdido').sort((a,b)=>a.proxFecha.localeCompare(b.proxFecha)).slice(0,6);return l.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Fecha</th><th>Cliente</th><th>Acción</th><th>Estado</th></tr></thead><tbody>${l.map(c=>`<tr class="click" data-cli="${esc(c.id)}"><td style="white-space:nowrap" class="${c.proxFecha<now?'dn':''}">${fd(c.proxFecha)}</td><td>${esc(c.nombre)}</td><td>${esc(c.proxAccion)}</td><td><span class="chip">${esc(c.estado)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Sin acciones programadas. Añade una «próxima acción» en la ficha de cada cliente.</p>'})()}</div>`;
+};
+
+V.clientes=()=>{
+  const q=cFilter.toLowerCase();
+  const list=S.clients.filter(c=>!q||[c.nombre,c.contacto,c.ciudad,c.sector,c.email].join(' ').toLowerCase().includes(q));
+  const card=c=>`<div class="cc" draggable="true" data-cli="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>${esc(c.sector||c.ciudad||'')}</small><small>${chf(valCli(c))}${(c.lineas||[]).some(isRec)?' · '+chf((c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0))+'/mes':''}</small>${(c.lineas||[]).some(lowFlag)?'<span class="chip w">bajo suelo</span>':''}</div>`;
+  const body=!S.clients.length?`<div class="empty">Aún no hay clientes.<br><button class="btn pri" data-a="newcli">Añadir el primero</button></div>`:cMode==='board'?
+   `<div class="board">${ESTADOS.map(e=>{const l=list.filter(c=>c.estado===e);return `<div class="col" data-col="${e}"><h3>${e}<span>${l.length}</span></h3>${l.map(card).join('')}</div>`}).join('')}</div><p class="note">Arrastra una tarjeta para cambiar su estado. El valor suma los forfaits más ${'las cuotas mensuales × meses de compromiso'}.</p>`:
+   `<div class="scroll"><table class="tbl stack"><thead><tr><th>Cliente</th><th>Estado</th><th>Ciudad</th><th>Redes</th><th class="n">Mensual</th><th class="n">Valor</th></tr></thead><tbody>${list.map(c=>`<tr class="click" data-cli="${esc(c.id)}"><td><b>${esc(c.nombre)}</b><br><small class="note">${esc(c.contacto||'')}</small></td><td><span class="chip ${c.estado==='Activo'?'g':c.estado==='Perdido'?'r':''}">${esc(c.estado)}</span></td><td>${esc(c.ciudad||'')}</td><td>${socials(c)}</td><td class="n">${chf((c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0))}</td><td class="n">${chf(valCli(c))}</td></tr>`).join('')}</tbody></table></div>`;
+  return head('Clientes','Del primer contacto a cliente activo: datos, redes sociales, servicios contratados y precio de cada uno.',`<button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
+  `<div class="tools"><input id="q" type="search" placeholder="Buscar cliente, ciudad, sector…" value="${esc(cFilter)}"><select id="cmode"><option value="board" ${cMode==='board'?'selected':''}>Embudo</option><option value="list" ${cMode==='list'?'selected':''}>Lista</option></select></div>`+body;
+};
+const NET=[['ig','Instagram','https://instagram.com/'],['fb','Facebook','https://facebook.com/'],['tt','TikTok','https://tiktok.com/@'],['li','LinkedIn',''],['yt','YouTube',''],['web','Web',''],['gmb','Google','']];
+const linkOf=(k,v)=>{v=String(v||'').trim();if(!v)return'';if(/^https:\/\//.test(v))return v;const n=NET.find(x=>x[0]===k);return n&&n[2]?n[2]+v.replace(/^@/,''):''};
+const socials=c=>`<span class="soc">${NET.filter(n=>c.redes?.[n[0]]).map(n=>{const u=linkOf(n[0],c.redes[n[0]]);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${n[1]}</a>`:`<span>${n[1]}</span>`}).join(' ')}</span>`;
+
+V.servicios=()=>{
+  const rows=[...S.services].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
+  return head('Servicios y precios',`Precio calculado = horas × ${rate()} CHF + costes externos + ${st().margen} % de margen, redondeado a 10. El suelo es tu coste real (${rateRaw().toFixed(1)} CHF/h, sin margen): por debajo pierdes dinero.`,`<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
+  `<div class="card calc" style="margin-bottom:22px"><div class="f"><div><label for="ch">Horas estimadas</label><input id="ch" type="number" step="0.5" min="0" value="10"></div><div><label for="ce">Costes externos (CHF)</label><input id="ce" type="number" min="0" value="0"></div><p class="note w" style="margin:0">Suma preparación, ejecución, montaje, correcciones, entrega y desplazamientos.</p></div><div class="res" id="cres"></div></div>
+  <p class="why"><b>Cómo leer la tabla.</b> «Recomendado» es el precio de lista que te propongo: nunca por debajo del suelo en proyectos sueltos, y en las puestas en marcha IRIS algo por debajo, compensado por el compromiso de 3 a 6 meses. «CHF/h real» es lo que ganas por hora con el precio que cobrabas.</p>
+  ${rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Suelo</th><th class="n">Calculado</th><th class="n">Cobrado</th><th class="n">CHF/h real</th><th class="n">Recomendado</th></tr></thead><tbody>${rows.map(s=>{const sl=sueloP(s.horas,s.externos),eh=s.cobrado?s.cobrado/s.horas:null;return `<tr class="click" data-svc="${esc(s.id)}"><td><b>${esc(s.nombre)}</b><br><small class="note">${esc(s.cat)}</small></td><td>${esc(s.unidad)}</td><td class="n">${String(s.horas).replace('.',',')}</td><td class="n">${num(sl)}</td><td class="n">${num(calcP(s.horas,s.externos))}</td><td class="n">${s.cobrado?num(s.cobrado):'—'}</td><td class="n ${eh==null?'':eh<rateRaw()*.8?'dn':eh<rateRaw()?'wn':'up'}">${eh==null?'—':Math.round(eh)}</td><td class="n"><b>${num(s.rec||calcP(s.horas,s.externos))}</b>${(s.rec||0)<sl?' <span class="chip b">compromiso</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (27 servicios)</button></div>`}`;
+};
+function calcRes(){const h=+($('#ch')?.value||0),e=+($('#ce')?.value||0),c=calcP(h,e),s=sueloP(h,e),min=+st().minimo;const r=$('#cres');if(!r)return;r.innerHTML=`<div><div class="note">Suelo</div><div class="fig-n">${num(s)}</div><div class="note">cubre tus costes</div></div><div><div class="note">Precio calculado</div><div class="fig-n" style="color:var(--bz)">${num(c)}</div><div class="note">con ${st().margen} % de margen</div></div><div><div class="note">Con IVA ${st().tva} %</div><div class="fig-n">${num(Math.round(c*(1+st().tva/100)))}</div><div class="note ${c<min?'dn':''}">${c<min?'bajo el mínimo de '+chf(min)+': véndelo como añadido':'precio para el devis, sin IVA'}</div></div>`}
+
+V.facturas=()=>{
+  const l=[...S.invoices].sort((a,b)=>(b.num||'').localeCompare(a.num||''));
+  const cls={borrador:'',enviada:'w',vencida:'r',pagada:'g'};
+  return head('Facturas',`Numeración automática, IVA ${st().tvaOn?'al '+st().tva+' % activado':'desactivado (actívalo en Ajustes cuando superes 100 000 CHF al año)'} y plazo de pago de ${st().plazo} días.`,`<button class="btn" data-a="gen">Generar facturas del mes</button><button class="btn pri" data-a="newinv">Nueva factura</button>`)+
+  (l.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>N.º</th><th>Cliente</th><th>Fecha</th><th>Vence</th><th>Estado</th><th class="n">Total</th></tr></thead><tbody>${l.map(i=>{const e=invEstado(i);return `<tr class="click" data-inv="${esc(i.id)}"><td style="white-space:nowrap">${esc(i.num)}</td><td>${esc(cli(i.clientId)?.nombre||'—')}</td><td style="white-space:nowrap">${fd(i.fecha)}</td><td style="white-space:nowrap">${fd(i.vence)}</td><td><span class="chip ${cls[e]}">${e}</span></td><td class="n">${chf(invTot(i).ttc)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Todavía no hay facturas. Créalas desde la ficha de un cliente o con «Generar facturas del mes» para las cuotas mensuales.</div>`)+
+  `<p class="note" style="margin-top:14px">Para una QR-factura suiza con validez bancaria, copia los importes en tu programa contable (Bexio, Banana, etc.); aquí se genera la factura en francés lista para enviar en PDF.</p>`;
+};
+
+V.contratos=()=>{
+  const l=[...S.contracts].sort((a,b)=>(b.inicio||'').localeCompare(a.inicio||''));
+  const who=c=>c.tipo==='freelance'?(fl(c.parte)?.nombre||'—'):(cli(c.parte)?.nombre||'—');
+  return head('Contratos','Contratos de clientes y de freelances, con fechas de compromiso y aviso de renovación 30 días antes.',`<button class="btn" data-a="newctr-f">Contrato freelance</button><button class="btn pri" data-a="newctr-c">Contrato cliente</button>`)+
+  (l.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Contrato</th><th>Tipo</th><th>Con</th><th>Inicio</th><th>Fin</th><th>Estado</th><th class="n">Importe</th></tr></thead><tbody>${l.map(c=>`<tr class="click" data-ctr="${esc(c.id)}"><td><b>${esc(c.titulo)}</b></td><td>${c.tipo==='freelance'?'Freelance':'Cliente'}</td><td>${esc(who(c))}</td><td style="white-space:nowrap">${fd(c.inicio)}</td><td style="white-space:nowrap">${fd(c.fin)}</td><td><span class="chip ${c.estado==='firmado'?'g':c.estado==='terminado'?'':'w'}">${esc(c.estado)}</span></td><td class="n">${chf(c.importe)}${c.period==='mensual'?'/mes':''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Sin contratos. Crea uno desde aquí: el texto en francés se rellena solo con los datos del cliente o del freelance.</div>`);
+};
+
+V.equipo=()=>{
+  const cost=f=>S.contracts.filter(c=>c.tipo==='freelance'&&c.parte===f.id&&c.estado!=='terminado').reduce((a,c)=>a+(+c.importe||0),0);
+  return head('Freelances','Tu red de colaboradores: tarifa, especialidad y lo que les debes por proyecto, para ver el margen real de cada cliente.',`<button class="btn pri" data-a="newfl">Nuevo freelance</button>`)+
+  (S.freelancers.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Nombre</th><th>Especialidad</th><th>Contacto</th><th class="n">Tarifa/h</th><th class="n">Contratos en curso</th></tr></thead><tbody>${S.freelancers.map(f=>`<tr class="click" data-fl="${esc(f.id)}"><td><b>${esc(f.nombre)}</b></td><td>${esc(f.especialidad)}</td><td>${esc(f.email||'')}<br><small class="note">${esc(f.tel||'')}</small></td><td class="n">${chf(f.tarifa)}</td><td class="n">${chf(cost(f))}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Aún no hay freelances. Añade a tu monteur, fotógrafo o community manager para controlar su coste en cada proyecto.<br><button class="btn pri" data-a="newfl">Añadir freelance</button></div>`)+
+  `<p class="why" style="margin-top:18px"><b>Regla para subcontratar.</b> Lo que pagas al freelance entra como coste externo del servicio, y el margen del ${st().margen} % se aplica encima. Si un freelance cobra ${chf(60)}/h y trabaja 10 h, el servicio no puede bajar de ${chf(calcP(0,600))} aunque tú no toques el proyecto.</p>`;
+};
+
+V.ajustes=()=>{const s=st();return head('Tarifa y ajustes','Tu tarifa sale de tus costes reales. Cambia una cifra y todo el CRM se recalcula.')+
+  `<div class="grid2"><div class="card"><h2>Cálculo de la tarifa</h2><div class="f" id="setf">
+  ${[['ingreso','A. Ingreso deseado al mes'],['cargas','B. Cargas sociales al mes'],['fijos','C. Gastos fijos al mes'],['horasAnio','D. Horas facturables al año'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Tarifa fija (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">(${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → tarifa usada <b>${rate()} CHF/h</b>. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
+  <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
+  <div><label for="s-tva">IVA (%)</label><input id="s-tva" data-s="tva" type="number" step="0.1" value="${esc(s.tva)}"></div><div><label for="s-tvaOn">¿Inscrito en el IVA?</label><select id="s-tvaOn" data-s="tvaOn"><option value="false" ${!s.tvaOn?'selected':''}>No</option><option value="true" ${s.tvaOn?'selected':''}>Sí, facturar con IVA</option></select></div></div>
+  <p class="note">En Suiza la inscripción es obligatoria al superar 100 000 CHF de cifra de negocio anual. Tu objetivo (${chf(coste()*12)}) la supera: confírmalo con tu contable.</p></div></div>
+  <div class="card"><h2>Copia de seguridad</h2><p class="note">${db?'Tus datos se guardan en la nube de este artefacto y te siguen en todos tus dispositivos.':'Tus datos se guardan solo en este navegador. Descarga una copia con regularidad.'}</p><div class="acts"><button class="btn" data-a="export">Descargar copia (JSON)</button><button class="btn" data-a="copyjson">Copiar JSON</button><button class="btn" data-a="import">Importar copia</button></div></div>`};
+
+/* ---------- formularios ---------- */
+const dlg=$('#dlg');let dState=null;
+function openDlg(title,body,foot){dlg.innerHTML=`<div class="dh"><h2>${title}</h2><button class="btn sm" data-x="close" aria-label="Cerrar">Cerrar</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;if(!dlg.open)dlg.showModal()}
+const fld=(id,l,v,t='text',w='',opts)=>`<div class="${w}"><label for="${id}">${l}</label>${t==='select'?`<select id="${id}">${opts.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(val)===String(v??'')?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`:t==='area'?`<textarea id="${id}">${esc(v)}</textarea>`:`<input id="${id}" type="${t}" value="${esc(v)}" ${t==='number'?'step="any"':''}>`}</div>`;
+const val=id=>$('#'+id)?.value??'';
+
+function cliForm(c){
+  c=c?JSON.parse(JSON.stringify(c)):{id:uid(),estado:'Prospecto',lineas:[],redes:{},meses:3,creado:today()};
+  dState={c};
+  const svcOpts=[['','Añadir servicio del catálogo…'],...S.services.map(s=>[s.id,`${s.nombre} · ${num(s.rec||calcP(s.horas,s.externos))}${s.unidad==='mes'?'/mes':''}`])];
+  const inv=S.invoices.filter(i=>i.clientId===c.id),fact=inv.filter(i=>i.estado!=='borrador').reduce((a,i)=>a+invTot(i).ht,0);
+  const fcost=S.contracts.filter(k=>k.tipo==='freelance'&&k.cliente===c.id).reduce((a,k)=>a+(+k.importe||0),0);
+  openDlg(esc(c.nombre||'Nuevo cliente'),`<div class="f">
+   ${fld('c-nombre','Empresa',c.nombre)}${fld('c-estado','Estado',c.estado,'select','',ESTADOS)}
+   ${fld('c-contacto','Persona de contacto',c.contacto)}${fld('c-sector','Sector',c.sector)}
+   ${fld('c-email','Correo',c.email,'email')}${fld('c-tel','Teléfono',c.tel,'tel')}
+   ${fld('c-ciudad','Ciudad',c.ciudad)}${fld('c-origen','Cómo llegó',c.origen,'select','',['','Recomendación','Instagram','Web','Llamada en frío','Evento','Otro'])}
+   ${fld('c-dir','Dirección de facturación',c.dir,'text','w')}
+   <h3>Redes sociales</h3>${NET.map(n=>fld('r-'+n[0],n[1]+(n[2]?' (usuario o enlace)':' (enlace https)'),c.redes?.[n[0]])).join('')}
+   <h3>Servicios y precio</h3><div class="w"><div class="lines" id="lines"></div><select id="addsvc" style="margin-top:10px">${svcOpts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select><p class="note" id="ltot"></p></div>
+   ${fld('c-meses','Meses de compromiso (cuotas)',c.meses,'number')}${fld('c-pago','Condiciones de pago',c.pago,'select','',['','50 % al encargo, 50 % a la entrega','60 % / 40 %','100 % a la entrega','Mensual por adelantado'])}
+   ${fld('c-ads','Presupuesto publicitario (lo paga el cliente)',c.ads)}${fld('c-inicio','Cliente desde',c.inicio,'date')}
+   <h3>Seguimiento</h3>${fld('c-pacc','Próxima acción',c.proxAccion)}${fld('c-pfec','Fecha',c.proxFecha,'date')}
+   ${fld('c-notas','Notas',c.notas,'area','w')}
+   ${S.clients.some(x=>x.id===c.id)?`<h3>Rentabilidad</h3><p class="w" style="margin:0">Facturado: <b>${chf(fact)}</b> en ${inv.length} factura(s). Coste freelance asociado: <b>${chf(fcost)}</b>. Margen bruto: <b class="${fact-fcost<0?'dn':'up'}">${chf(fact-fcost)}</b>.</p>`:''}
+  </div>`,`${S.clients.some(x=>x.id===c.id)?'<button class="btn del sp" data-x="delcli">Eliminar</button><button class="btn" data-x="inv-full">Factura completa</button><button class="btn" data-x="inv-half">Factura de anticipo</button><button class="btn" data-x="ctr-cli">Contrato</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savecli">Guardar</button>`);
+  drawLines();
+}
+function drawLines(){
+  const c=dState.c,box=$('#lines');if(!box)return;
+  box.innerHTML=(c.lineas||[]).map((l,i)=>{const s=svc(l.sid),sl=s?sueloP(l.horas??s.horas,s.externos):0,low=s&&+l.precio<sl;return `<div class="ln"><div><b>${esc(l.nombre)}</b><small class="${low?'wn':'note'}">${isRec(l)?'mensual':'forfait'} · suelo ${chf(sl)}${low?' · por debajo: apunta el motivo':''}</small>${low?`<input data-lm="${i}" placeholder="Motivo: cliente piloto, caso de estudio, volumen…" value="${esc(l.motivo)}" style="margin-top:6px">`:''}</div><input data-lp="${i}" type="number" value="${esc(l.precio)}" aria-label="Precio"><button class="btn sm del" data-ld="${i}" aria-label="Quitar">×</button></div>`}).join('')||'<p class="note">Sin servicios todavía.</p>';
+  const one=(c.lineas||[]).filter(l=>!isRec(l)).reduce((a,l)=>a+(+l.precio||0),0),rec=(c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0);
+  $('#ltot').innerHTML=`Puntual: <b>${chf(one)}</b> · Mensual: <b>${chf(rec)}</b> · Con IVA ${st().tvaOn?'incluido en factura':'(no aplicado)'}`;
+}
+function readCli(){const c=dState.c;Object.assign(c,{nombre:val('c-nombre').trim()||'Sin nombre',estado:val('c-estado'),contacto:val('c-contacto'),sector:val('c-sector'),email:val('c-email'),tel:val('c-tel'),ciudad:val('c-ciudad'),origen:val('c-origen'),dir:val('c-dir'),meses:+val('c-meses')||1,pago:val('c-pago'),ads:val('c-ads'),inicio:val('c-inicio'),proxAccion:val('c-pacc'),proxFecha:val('c-pfec'),notas:val('c-notas')});c.redes={};NET.forEach(n=>{const v=val('r-'+n[0]).trim();if(v)c.redes[n[0]]=v});if(c.estado==='Activo'&&!c.inicio)c.inicio=today();return c}
+
+function svcForm(s){
+  s=s?{...s}:{id:uid(),cat:'Sitio web',unidad:'forfait',horas:5,externos:0};dState={s};
+  openDlg(esc(s.nombre||'Nuevo servicio'),`<div class="f">${fld('v-nombre','Nombre',s.nombre,'text','w')}${fld('v-cat','Categoría',s.cat,'select','',CATS)}${fld('v-unidad','Unidad',s.unidad,'select','',[['forfait','Forfait (una vez)'],['mes','Mensual'],['año','Anual']])}${fld('v-horas','Horas estimadas',s.horas,'number')}${fld('v-ext','Costes externos (CHF)',s.externos,'number')}${fld('v-cob','Precio cobrado hasta ahora',s.cobrado??'','number')}${fld('v-rec','Precio de lista (recomendado)',s.rec??'','number')}<p class="note w" id="vcalc" style="margin:0"></p>${fld('v-inc','Incluye',s.inc,'area','w')}${fld('v-no','No incluye',s.noinc,'area','w')}</div>`,`${S.services.some(x=>x.id===s.id)?'<button class="btn del sp" data-x="delsvc">Eliminar</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savesvc">Guardar</button>`);vcalc();
+}
+function vcalc(){const h=+val('v-horas'),e=+val('v-ext');const p=$('#vcalc');if(p)p.innerHTML=`Suelo <b>${chf(sueloP(h,e))}</b> · calculado <b>${chf(calcP(h,e))}</b>. Deja el precio de lista vacío para usar el calculado.`}
+
+function invForm(i){
+  i=JSON.parse(JSON.stringify(i));dState={i};
+  openDlg('Factura '+esc(i.num),`<div class="f">${fld('i-cli','Cliente',i.clientId,'select','',[['','—'],...S.clients.map(c=>[c.id,c.nombre])])}${fld('i-estado','Estado',i.estado,'select','',['borrador','enviada','pagada'])}${fld('i-fecha','Fecha',i.fecha,'date')}${fld('i-vence','Vence',i.vence,'date')}${fld('i-tva','IVA',String(!!i.tva),'select','',[['false','Sin IVA'],['true','Con IVA '+st().tva+' %']])}${fld('i-pag','Pagada el',i.pagada,'date')}
+  <h3>Líneas</h3><div class="w" id="ilines"></div><div class="w"><button class="btn sm" data-x="iadd">Añadir línea</button></div>${fld('i-nota','Nota en la factura',i.nota,'area','w')}</div>
+  <h3 style="margin:18px 0 10px">Vista previa</h3><div class="doc" id="iprev"></div>`,`<button class="btn del sp" data-x="delinv">Eliminar</button><button class="btn" data-x="copyinv">Copiar texto</button>${dl?'<button class="btn" data-x="dlinv">Descargar (HTML → PDF)</button>':''}<button class="btn pri" data-x="saveinv">Guardar</button>`);
+  drawIL();
+}
+function drawIL(){const i=dState.i;$('#ilines').innerHTML=(i.lineas||[]).map((l,k)=>`<div class="ln" style="grid-template-columns:minmax(0,1fr) 4em 7em 2.6em;display:grid;gap:8px;padding:6px 0"><input data-id="${k}" value="${esc(l.desc)}" aria-label="Descripción"><input data-iq="${k}" type="number" value="${esc(l.qty)}" aria-label="Cantidad"><input data-ip="${k}" type="number" value="${esc(l.precio)}" aria-label="Precio"><button class="btn sm del" data-il="${k}" aria-label="Quitar">×</button></div>`).join('');$('#iprev').innerHTML=invDoc(i)}
+function readInv(){const i=dState.i;Object.assign(i,{clientId:val('i-cli'),estado:val('i-estado'),fecha:val('i-fecha'),vence:val('i-vence'),tva:val('i-tva')==='true',pagada:val('i-pag'),nota:val('i-nota')});if(i.estado==='pagada'&&!i.pagada)i.pagada=today();return i}
+function invDoc(i){const c=cli(i.clientId)||{},s=st(),t=invTot(i);return `<div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap"><div><div style="font-family:'Source Serif 4',serif;font-size:24px;color:#1d2b45">${esc(s.empresa)}</div><div style="color:#5b6272;font-size:13px">${esc(s.titular)}<br>${esc(s.direccion)}<br>${esc(s.email)} ${esc(s.tel)}${s.ide?'<br>'+esc(s.ide)+(s.tvaOn?' TVA':''):''}</div></div><div style="text-align:right"><div style="font-family:'Source Serif 4',serif;font-size:22px">Facture</div><div>N° ${esc(i.num)}<br>Date : ${frD(i.fecha)}<br>Échéance : ${frD(i.vence)}</div></div></div>
+  <div style="margin:22px 0;padding:12px 14px;background:#f5f3ee;border-radius:6px"><b>${esc(c.nombre||'')}</b><br>${esc(c.contacto||'')}<br>${esc(c.dir||c.ciudad||'')}</div>
+  <table style="width:100%;border-collapse:collapse"><tr style="border-bottom:2px solid #1d2b45;text-align:left;font-size:13px;color:#5b6272"><th style="padding:6px 4px">Désignation</th><th style="text-align:right">Qté</th><th style="text-align:right">Prix CHF</th><th style="text-align:right">Total CHF</th></tr>${(i.lineas||[]).map(l=>`<tr style="border-bottom:1px solid #e4e0d6"><td style="padding:7px 4px">${esc(l.desc)}</td><td style="text-align:right">${esc(l.qty)}</td><td style="text-align:right;white-space:nowrap">${num(l.precio)}.–</td><td style="text-align:right;white-space:nowrap">${num(l.qty*l.precio)}.–</td></tr>`).join('')}
+  <tr><td colspan="3" style="text-align:right;padding:8px 4px">Sous-total HT</td><td style="text-align:right;white-space:nowrap">${t.ht.toFixed(2)}</td></tr>${i.tva?`<tr><td colspan="3" style="text-align:right;padding:4px">TVA ${s.tva} %</td><td style="text-align:right">${t.tva.toFixed(2)}</td></tr>`:''}<tr style="font-weight:600;border-top:2px solid #1d2b45"><td colspan="3" style="text-align:right;padding:8px 4px">Total ${i.tva?'TTC':''} CHF</td><td style="text-align:right;white-space:nowrap">${t.ttc.toFixed(2)}</td></tr></table>
+  <p style="font-size:13px;color:#5b6272;margin-top:20px">${i.tva?'':'Montants hors TVA (non assujetti). '}Payable à ${s.plazo} jours net${s.iban?', sur le compte IBAN '+esc(s.iban)+' ('+esc(s.titular)+')':''}. Merci de mentionner le n° ${esc(i.num)}.${i.nota?'<br>'+esc(i.nota):''}</p>`}
+const frD=s=>{const d=pd(s);return d?d.getDate()+' '+MESFR[d.getMonth()]+' '+d.getFullYear():''};
+function nextNum(fecha){const y=(fecha||today()).slice(0,4),n=S.invoices.filter(i=>(i.num||'').startsWith('JO-'+y)).map(i=>+i.num.split('-')[2]||0);return 'JO-'+y+'-'+String(Math.max(0,...n)+1).padStart(3,'0')}
+function newInv(clientId,lineas,extra={}){const f=today();return{id:uid(),num:nextNum(f),clientId,fecha:f,vence:addDays(f,+st().plazo||30),lineas,tva:!!st().tvaOn,estado:'borrador',...extra}}
+
+const CTR_CLI=(k,c,s)=>`CONTRAT DE PRESTATION DE SERVICES
+
+Entre ${s.empresa}, ${s.titular}, ${s.direccion} (ci-après « le Prestataire »)
+et ${c.nombre||'…'}, ${c.contacto||''}, ${c.dir||c.ciudad||''} (ci-après « le Client »).
+
+1. Objet
+${(c.lineas||[]).map(l=>'– '+l.nombre+(svc(l.sid)?.inc?' : '+svc(l.sid).inc:'')).join('\n')||'– '+k.titulo}
+
+2. Exclusions
+${(c.lineas||[]).map(l=>svc(l.sid)?.noinc?'– '+svc(l.sid).noinc:'').filter(Boolean).join('\n')||'– Tout ce qui n’est pas expressément prévu à l’article 1.'}
+Le budget publicitaire (Meta, Google) est payé directement par le Client aux plateformes.
+
+3. Prix et paiement
+CHF ${num(k.importe)}.– ${k.period==='mensual'?'par mois':'forfaitaire'}, hors TVA${s.tvaOn?' (TVA '+s.tva+' % en sus)':''}.
+Conditions : ${k.pago||c.pago||'50 % à la commande, 50 % à la livraison'}. Factures payables à ${s.plazo} jours.
+
+4. Durée
+Début : ${frD(k.inicio)||'…'}. ${k.period==='mensual'?'Engagement minimum de '+(k.meses||3)+' mois, puis résiliable chaque mois avec 30 jours de préavis.':'Fin prévue : '+(frD(k.fin)||'…')+'.'}
+
+5. Corrections
+Les séries de corrections prévues sont incluses ; les demandes supplémentaires sont facturées CHF ${rate()}.– de l’heure.
+
+6. Propriété et droits
+Les livrables sont cédés au Client après paiement complet. Le Prestataire peut les montrer dans son portfolio, sauf refus écrit du Client.
+
+7. Obligations du Client
+Fournir les accès, contenus et validations dans les délais ; un retard du Client décale les délais d’autant.
+
+8. Droit applicable
+Droit suisse. For : ${s.direccion?'au siège du Prestataire':'…'}.
+
+Fait en deux exemplaires, le ${frD(today())}.
+
+Le Prestataire                                Le Client`;
+const CTR_FL=(k,f,s)=>`CONTRAT DE COLLABORATION INDÉPENDANTE (FREELANCE)
+
+Entre ${s.empresa}, ${s.titular}, ${s.direccion} (ci-après « l’Agence »)
+et ${f.nombre||'…'}, ${f.especialidad||''}, ${f.email||''} (ci-après « le Freelance »).
+
+1. Mission
+${k.titulo}${k.cliente&&cli(k.cliente)?' pour le client final '+cli(k.cliente).nombre:''}.
+${k.detalle||''}
+
+2. Rémunération
+CHF ${num(k.importe)}.– ${k.period==='mensual'?'par mois':'forfaitaire'}${f.tarifa?' (base CHF '+num(f.tarifa)+'.– de l’heure)':''}, sur facture du Freelance, payable à 30 jours après réception du paiement du client final ou au plus tard à 45 jours.
+
+3. Délais
+Du ${frD(k.inicio)||'…'} au ${frD(k.fin)||'…'}. Tout retard prévisible est signalé immédiatement.
+
+4. Statut
+Le Freelance agit en indépendant et s’acquitte lui-même de ses assurances sociales (AVS) et impôts.
+
+5. Confidentialité et non-sollicitation
+Le Freelance garde confidentielles les informations de l’Agence et de ses clients et ne propose pas ses services directement aux clients de l’Agence pendant 12 mois après la fin de la mission.
+
+6. Droits
+Les droits d’utilisation des livrables sont cédés à l’Agence, qui peut les transmettre au client final, dès paiement.
+
+7. Droit applicable
+Droit suisse.
+
+Fait en deux exemplaires, le ${frD(today())}.
+
+L’Agence                                      Le Freelance`;
+
+function ctrForm(k){
+  k=k?{...k}:{id:uid(),tipo:'cliente',estado:'borrador',period:'único',inicio:today()};dState={k};
+  const isF=k.tipo==='freelance';
+  openDlg(esc(k.titulo||(isF?'Contrato freelance':'Contrato cliente')),`<div class="f">${fld('k-titulo','Título',k.titulo,'text','w')}
+  ${isF?fld('k-parte','Freelance',k.parte,'select','',[['','—'],...S.freelancers.map(f=>[f.id,f.nombre])])+fld('k-cli','Para el cliente (proyecto)',k.cliente,'select','',[['','—'],...S.clients.map(c=>[c.id,c.nombre])]):fld('k-parte','Cliente',k.parte,'select','',[['','—'],...S.clients.map(c=>[c.id,c.nombre])])+fld('k-meses','Compromiso (meses)',k.meses||3,'number')}
+  ${fld('k-imp','Importe (CHF, sin IVA)',k.importe,'number')}${fld('k-per','Periodicidad',k.period,'select','',[['único','Pago único'],['mensual','Mensual']])}
+  ${fld('k-ini','Inicio',k.inicio,'date')}${fld('k-fin','Fin',k.fin,'date')}${fld('k-est','Estado',k.estado,'select','',['borrador','enviado','firmado','terminado'])}${fld('k-pago','Condiciones de pago',k.pago)}
+  ${isF?fld('k-det','Detalle de la misión',k.detalle,'area','w'):''}</div>
+  <h3 style="margin:18px 0 10px">Texto del contrato (francés)</h3><div class="doc"><pre id="kprev"></pre></div><p class="note">Modelo orientativo: hazlo revisar una vez por un jurista antes de usarlo como estándar.</p>`,`${S.contracts.some(x=>x.id===k.id)?'<button class="btn del sp" data-x="delctr">Eliminar</button>':'<span class="sp"></span>'}<button class="btn" data-x="copyctr">Copiar texto</button>${dl?'<button class="btn" data-x="dlctr">Descargar .txt</button>':''}<button class="btn pri" data-x="savectr">Guardar</button>`);kprev();
+}
+function readCtr(){const k=dState.k;Object.assign(k,{titulo:val('k-titulo').trim()||'Contrato',parte:val('k-parte'),importe:+val('k-imp')||0,period:val('k-per'),inicio:val('k-ini'),fin:val('k-fin'),estado:val('k-est'),pago:val('k-pago')});if(k.tipo==='freelance'){k.cliente=val('k-cli');k.detalle=val('k-det')}else{k.meses=+val('k-meses')||1;if(!k.fin&&k.period==='mensual'&&k.inicio){const d=pd(k.inicio);d.setMonth(d.getMonth()+k.meses);k.fin=ds(d)}}return k}
+const ctrText=k=>k.tipo==='freelance'?CTR_FL(k,fl(k.parte)||{},st()):CTR_CLI(k,cli(k.parte)||{},st());
+function kprev(){const p=$('#kprev');if(p)p.textContent=ctrText(readCtr())}
+
+function flForm(f){f=f?{...f}:{id:uid()};dState={f};openDlg(esc(f.nombre||'Nuevo freelance'),`<div class="f">${fld('f-nombre','Nombre',f.nombre)}${fld('f-esp','Especialidad',f.especialidad,'select','',['','Montaje vídeo','Cámara / rodaje','Fotografía','Community management','Diseño gráfico','Desarrollo web','Publicidad','Redacción','Otro'])}${fld('f-email','Correo',f.email,'email')}${fld('f-tel','Teléfono',f.tel,'tel')}${fld('f-tar','Tarifa por hora (CHF)',f.tarifa,'number')}${fld('f-iban','IBAN',f.iban)}${fld('f-notas','Notas (calidad, plazos, material)',f.notas,'area','w')}</div>`,`${S.freelancers.some(x=>x.id===f.id)?'<button class="btn del sp" data-x="delfl">Eliminar</button><button class="btn" data-x="ctr-fl">Contrato</button>':'<span class="sp"></span>'}<button class="btn pri" data-x="savefl">Guardar</button>`)}
+
+/* ---------- eventos ---------- */
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){toast('No se pudo copiar')}}
+async function save(name,data){if(!dl)return toast('Descarga no disponible aquí');try{await dl.save({filename:name,data});toast('Archivo listo')}catch(e){if(e?.code!=='declined')toast('No se descargó: '+(e?.message||e?.code))}}
+function genMonth(){const m=ym(today());let n=0;S.clients.filter(c=>c.estado==='Activo').forEach(c=>{const ls=(c.lineas||[]).filter(isRec);if(!ls.length||S.invoices.some(i=>i.auto===c.id+'-'+m))return;const d=pd(today());put('invoices',newInv(c.id,ls.map(l=>({desc:l.nombre+' – '+MESFR[d.getMonth()]+' '+d.getFullYear(),qty:1,precio:+l.precio})),{auto:c.id+'-'+m}));n++});toast(n?n+' factura(s) en borrador creadas':'No hay cuotas pendientes este mes')}
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='newcli')cliForm();if(a==='newsvc')svcForm();if(a==='newfl')flForm();if(a==='gen')genMonth();
+  if(a==='newinv'){const i=newInv('',[{desc:'',qty:1,precio:0}]);invForm(i)}
+  if(a==='newctr-c')ctrForm();if(a==='newctr-f')ctrForm({id:uid(),tipo:'freelance',estado:'borrador',period:'único',inicio:today()});
+  if(a==='importcat'){BASE.forEach(s=>put('services',{...s}));toast('Catálogo importado')}
+  if(a==='export')save('jo-crm-copia-'+today()+'.json',JSON.stringify(S,null,1));if(a==='copyjson')copy(JSON.stringify(S));
+  if(a==='import')openDlg('Importar copia','<label for="imp" class="note">Pega aquí el JSON de una copia o elige el archivo.</label><textarea id="imp" style="min-height:200px"></textarea><input type="file" id="impf" accept=".json" style="margin-top:10px">','<button class="btn pri" data-x="doimp">Importar (añade y reemplaza por id)</button>');
+  const r=e.target.closest('[data-cli],[data-svc],[data-inv],[data-ctr],[data-fl]');
+  if(r&&!dlg.contains(r)){if(r.dataset.cli)cliForm(cli(r.dataset.cli));else if(r.dataset.svc)svcForm(svc(r.dataset.svc));else if(r.dataset.inv)invForm(S.invoices.find(i=>i.id===r.dataset.inv));else if(r.dataset.ctr)ctrForm(S.contracts.find(k=>k.id===r.dataset.ctr));else if(r.dataset.fl)flForm(fl(r.dataset.fl))}
+});
+dlg.addEventListener('click',e=>{
+  if(e.target===dlg)return dlg.close();
+  const t=e.target.closest('[data-x],[data-ld],[data-il]');if(!t)return;const x=t.dataset.x,D=dState;
+  if(t.dataset.ld){D.c.lineas.splice(+t.dataset.ld,1);drawLines();return}
+  if(t.dataset.il){D.i.lineas.splice(+t.dataset.il,1);drawIL();return}
+  if(x==='close')dlg.close();
+  if(x==='savecli'){put('clients',readCli());dlg.close();toast('Cliente guardado')}
+  if(x==='delcli'){remove('clients',D.c.id);dlg.close()}
+  if(x==='inv-full'||x==='inv-half'){const c=readCli();put('clients',c);const ls=(c.lineas||[]).filter(l=>!isRec(l));if(!ls.length)return toast('Este cliente no tiene servicios puntuales');const pc=x==='inv-half'?+st().acompte/100:1;invForm(newInv(c.id,ls.map(l=>({desc:(pc<1?'Acompte '+Math.round(pc*100)+' % – ':'')+l.nombre,qty:1,precio:r10(l.precio*pc)}))))}
+  if(x==='ctr-cli'){const c=readCli();put('clients',c);const one=(c.lineas||[]).filter(l=>!isRec(l)).reduce((a,l)=>a+(+l.precio||0),0),rec=(c.lineas||[]).filter(isRec).reduce((a,l)=>a+(+l.precio||0),0);ctrForm({id:uid(),tipo:'cliente',parte:c.id,titulo:(c.lineas||[]).map(l=>l.nombre.split(':')[0].split('(')[0].trim()).filter((v,i,a)=>a.indexOf(v)===i).join(' + ')||'Prestation',importe:rec||one,period:rec?'mensual':'único',meses:c.meses||3,pago:c.pago,estado:'borrador',inicio:today()})}
+  if(x==='savesvc'){const s=D.s;Object.assign(s,{nombre:val('v-nombre').trim()||'Servicio',cat:val('v-cat'),unidad:val('v-unidad'),horas:+val('v-horas')||0,externos:+val('v-ext')||0,cobrado:val('v-cob')?+val('v-cob'):null,rec:val('v-rec')?+val('v-rec'):null,inc:val('v-inc'),noinc:val('v-no')});put('services',s);dlg.close()}
+  if(x==='delsvc'){remove('services',D.s.id);dlg.close()}
+  if(x==='iadd'){readInv();D.i.lineas.push({desc:'',qty:1,precio:0});drawIL()}
+  if(x==='saveinv'){put('invoices',readInv());dlg.close();toast('Factura guardada')}
+  if(x==='delinv'){remove('invoices',D.i.id);dlg.close()}
+  if(x==='copyinv'){const i=readInv(),t=invTot(i);copy(`Facture ${i.num} – ${cli(i.clientId)?.nombre||''}\n`+i.lineas.map(l=>`${l.desc}: CHF ${num(l.qty*l.precio)}.–`).join('\n')+`\nTotal${i.tva?' TTC':''}: CHF ${t.ttc.toFixed(2)}\nÉchéance : ${frD(i.vence)}${st().iban?'\nIBAN '+st().iban:''}`)}
+  if(x==='dlinv'){const i=readInv();save('Facture-'+i.num+'.html',`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Facture ${esc(i.num)}</title><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>body{font:14px/1.5 Inter,sans-serif;color:#1b2232;max-width:760px;margin:40px auto;padding:0 24px}@media print{body{margin:0}}</style></head><body>${invDoc(i)}<script>setTimeout(()=>print(),600)<\/script></body></html>`)}
+  if(x==='savectr'){put('contracts',readCtr());dlg.close();toast('Contrato guardado')}
+  if(x==='delctr'){remove('contracts',D.k.id);dlg.close()}
+  if(x==='copyctr')copy(ctrText(readCtr()));
+  if(x==='dlctr'){const k=readCtr();save('Contrat-'+(k.titulo||'').replace(/[^\w-]+/g,'_').slice(0,40)+'.txt',ctrText(k))}
+  if(x==='savefl'||x==='ctr-fl'){const f=D.f;Object.assign(f,{nombre:val('f-nombre').trim()||'Freelance',especialidad:val('f-esp'),email:val('f-email'),tel:val('f-tel'),tarifa:+val('f-tar')||0,iban:val('f-iban'),notas:val('f-notas')});put('freelancers',f);if(x==='ctr-fl')ctrForm({id:uid(),tipo:'freelance',parte:f.id,estado:'borrador',period:'único',inicio:today()});else dlg.close()}
+  if(x==='delfl'){remove('freelancers',D.f.id);dlg.close()}
+  if(x==='doimp'){try{const d=JSON.parse(val('imp'));COLS.forEach(c=>(d[c]||[]).forEach(it=>it&&it.id&&put(c,it)));if(d.settings){Object.assign(S.settings,d.settings);putSet()}dlg.close();toast('Copia importada')}catch(err){toast('El JSON no es válido')}}
+});
+dlg.addEventListener('input',e=>{const t=e.target,D=dState;
+  if(t.dataset.lp!=null){D.c.lineas[+t.dataset.lp].precio=+t.value||0;clearTimeout(drawLines.t);drawLines.t=setTimeout(()=>{const ae=document.activeElement?.dataset?.lp;drawLines();if(ae!=null){const n=dlg.querySelector(`[data-lp="${ae}"]`);n?.focus()}},700)}
+  if(t.dataset.lm!=null)D.c.lineas[+t.dataset.lm].motivo=t.value;
+  if(t.dataset.id!=null)D.i.lineas[+t.dataset.id].desc=t.value;if(t.dataset.iq!=null)D.i.lineas[+t.dataset.iq].qty=+t.value||0;if(t.dataset.ip!=null)D.i.lineas[+t.dataset.ip].precio=+t.value||0;
+  if(D?.i&&$('#iprev')){readInv();$('#iprev').innerHTML=invDoc(D.i)}
+  if(t.id==='v-horas'||t.id==='v-ext')vcalc();if(t.id?.startsWith('k-'))kprev();
+});
+dlg.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='addsvc'&&t.value){const s=svc(t.value);dState.c.lineas.push({sid:s.id,nombre:s.nombre,unidad:s.unidad,horas:s.horas,precio:s.rec||calcP(s.horas,s.externos),motivo:''});t.value='';drawLines()}
+  if(t.id==='impf'&&t.files[0])t.files[0].text().then(x=>{$('#imp').value=x});
+  if(t.id?.startsWith('k-'))kprev();
+});
+$('#main').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){cFilter=t.value;render()}if(t.id==='ch'||t.id==='ce')calcRes()});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='cmode'){cMode=t.value;render()}if(t.dataset.s){const k=t.dataset.s;S.settings[k]=k==='tvaOn'?t.value==='true':t.type==='number'?+t.value:t.value;putSet()}});
+let drag=null;
+$('#main').addEventListener('dragstart',e=>{const c=e.target.closest('.cc');if(c){drag=c.dataset.cli;e.dataTransfer.effectAllowed='move'}});
+$('#main').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
+$('#main').addEventListener('drop',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();const k=cli(drag);if(k&&k.estado!==c.dataset.col){const n={...k,estado:c.dataset.col};if(n.estado==='Activo'&&!n.inicio)n.inicio=today();put('clients',n);toast(`${k.nombre} → ${n.estado}`)}drag=null}});
+$('#main').addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+
+function route(){const h=location.hash.slice(1);view=V[h]?h:'panel';render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+route();sync(window.claude?'Conectando con la nube…':'Guardado en este navegador');
+
+(async()=>{
+  if(!window.claude?.use){return}
+  window.claude.use('downloads').then(d=>{dl=d;}).catch(()=>{});
+  let d=null;try{d=await window.claude.use('db')}catch(e){}
+  if(!d){sync('Guardado en este navegador');return}
+  db=d;COLS.forEach(c=>S[c]=[]);let got=0;const tm=setTimeout(()=>{if(!got)sync('La nube tarda en responder…')},10000);
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{got++;clearTimeout(tm);S[c]=s.docs.map(x=>({...x.data()}));sync('Sincronizado en la nube');render()},err=>sync('Error de sincronización: '+(err.message||err.code))));
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists)S.settings={...DEF_SET,...s.data()};render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
