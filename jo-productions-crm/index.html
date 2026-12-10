@@ -310,7 +310,7 @@ const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août',
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
 const CATS=['Sitio web','Aplicación web','Inteligencia artificial','Automatización','Publicidad','Redes sociales','Vídeo','Foto','IRIS','Por horas'];
-const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,avs:10,imp:12,caja:10,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,avs:10,imp:12,caja:10,fijos:1000,personales:4900,setV:2,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
 ['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
@@ -383,15 +383,18 @@ const justoP=(h,ext,m)=>{const fl=sueloP(h,ext),rc=calcP(h,ext);if(!m||!m.avg)re
 const DESC={1:0,3:5,6:8,12:10};
 
 const COLS=['clients','services','invoices','contracts','freelancers','horas','agenda'];
+/* v2: los 4 900 eran gastos personales (se pagan con el sueldo), no de la empresa */
+const migSet=()=>{const t=S.settings;if((+t.setV||0)>=2)return false;if(t.personales==null||+t.fijos===4900){t.personales=+t.fijos===4900?4900:(+t.personales||4900);if(+t.fijos===4900)t.fijos=1000}t.setV=2;return true};
 const S={agenda:[],horas:[],clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
 let db=null,dl=null,undo=null,logoData='';
 fetch('img/logo.png').then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{logoData=f.result};f.readAsDataURL(b)}).catch(()=>{});
 const LS='jo-crm-v1';
-try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){COLS.forEach(c=>S[c]=d[c]||[]);S.settings={...DEF_SET,...d.settings}}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){COLS.forEach(c=>S[c]=d[c]||[]);S.settings={...DEF_SET,setV:0,...d.settings};if(migSet())setTimeout(()=>saveLocal(),0)}}catch(e){}
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 /* ---------- precios ---------- */
 const st=()=>S.settings;
+
 /* Obligaciones de independiente: AVS/AI/APG + reserva de impuestos, en % del beneficio */
 const oblP=()=>((+st().avs||0)+(+st().imp||0))/100;
 const coste=()=>Math.round(+st().fijos+ +st().ingreso/(1-oblP()));
@@ -402,7 +405,7 @@ const desg=(fact,ho,ext)=>{const fj=ho*fijosH(),R=fact-ext-fj,ob=Math.max(0,R)*o
 const desgHtml=(d,u)=>{const cp=d.fact>0?Math.round(d.caja/d.fact*100):0,obj=+st().caja||0,R=v=>`${num(Math.round(v))}${u}`;
   return `<div class="astat dsg"><span>Facturado</span><b>${R(d.fact)}</b>
   ${d.ext?`<span>− Freelance y costes externos</span><b>${R(d.ext)}</b>`:''}
-  <span>− Gastos fijos <small class="note">(${hrs(d.ho)} h × ${num(Math.round(fijosH()))})</small></span><b>${R(d.fj)}</b>
+  <span>− Gastos fijos de la empresa <small class="note">(${hrs(d.ho)} h × ${num(Math.round(fijosH()))})</small></span><b>${R(d.fj)}</b>
   <span>− Obligaciones de independiente <small class="note">(${Math.round(oblP()*100)} %: AVS ${num(st().avs)} % + impuestos ${num(st().imp)} %)</small></span><b>${R(d.ob)}</b>
   <span class="tot">= Beneficio neto</span><b class="tot ${d.neto<0?'dn':''}">${R(d.neto)}</b>
   <span class="sub">Para ti, sueldo <small class="note">(${hrs(d.ho)} h × ${num(Math.round(sueldoH()))})</small></span><b>${R(d.su)}</b>
@@ -491,7 +494,7 @@ V.panel=()=>{
   const toGen=S.clients.filter(c=>c.estado==='Activo'&&(c.lineas||[]).some(isRec)&&!S.invoices.some(i=>i.auto===c.id+'-'+m)).length;
   if(toGen)al.push(['g',`${toGen} cliente(s) con cuota mensual sin factura de ${MES[+m.slice(5)-1]}: pulsa «Generar facturas del mes»`,'#facturas']);
   const fm=vals[5];
-  return '<div class="pnl">'+head(fm>=obj?'Mes cubierto: objetivo alcanzado':`Faltan ${chf(Math.max(0,obj-fm))} para el objetivo del mes`,`Objetivo mensual ${chf(obj)} (gastos fijos + tu sueldo neto + obligaciones de independiente). Ingreso recurrente activo: ${chf(M)} al mes.`,`<button class="btn" data-a="gen">Generar facturas del mes</button><button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
+  return '<div class="pnl">'+head(fm>=obj?'Mes cubierto: objetivo alcanzado':`Faltan ${chf(Math.max(0,obj-fm))} para el objetivo del mes`,`Objetivo mensual ${chf(obj)} (gastos de la empresa + tu sueldo neto + obligaciones de independiente). Ingreso recurrente activo: ${chf(M)} al mes.`,`<button class="btn" data-a="gen">Generar facturas del mes</button><button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
   `<div class="kpis">
    <div class="kpi"><div class="l">Recurrente mensual</div><div class="fig-n">${num(M)}</div><div class="d ${M>=obj?'up':'wn'}">${Math.round(M/obj*100)} % del objetivo</div></div>
    <div class="kpi"><div class="l">Facturado este mes</div><div class="fig-n">${num(fm)}</div><div class="d ${fm>=vals[4]?'up':'dn'}">${fm>=vals[4]?'+':''}${num(fm-vals[4])} vs. mes anterior</div></div>
@@ -527,7 +530,7 @@ const socials=c=>!NET.some(n=>c.redes?.[n[0]])?'':`<span class="soc">${NET.filte
 const resumenMes=()=>{const M=mrr(),fzm=S.contracts.filter(c=>c.tipo==='freelance'&&c.period==='mensual'&&c.estado!=='terminado').reduce((a,c)=>a+(+c.importe||0),0),
   fj=+st().fijos,R=M-fzm-fj,ob=Math.max(0,R)*oblP(),neto=R-ob,su=+st().ingreso,caja=neto-su,cp=M>0?Math.round(caja/M*100):0,obj=+st().caja||0,
   falta=Math.round(fzm+fj+su/(1-oblP()));
-  return `<div class="card" style="margin-bottom:22px"><h2>Cada mes</h2><p class="note" style="margin-top:-6px">Lo que facturan tus clientes mensuales y adónde va cada franco.</p><div class="astat dsg"><span>Facturado al mes (clientes activos)</span><b>${chf(M)}</b><span>− Freelances mensuales</span><b>${chf(fzm)}</b><span>− Gastos fijos</span><b>${chf(fj)}</b><span>− Obligaciones de independiente <small class="note">(${Math.round(oblP()*100)} %)</small></span><b>${chf(Math.round(ob))}</b><span class="tot">= Beneficio neto</span><b class="tot ${neto<0?'dn':''}">${chf(Math.round(neto))}</b><span class="sub">Tu sueldo neto</span><b>${chf(su)}</b><span class="sub">Queda en la empresa (caja)</span><b class="${caja<0?'dn':cp<obj?'wn':'up'}">${chf(Math.round(caja))}${M&&caja>=0?' · '+cp+' %':''}</b></div>${caja<0?`<p class="note w">Para pagar todo y tu sueldo necesitas facturar ${chf(falta)} al mes en cuotas. Te faltan ${chf(Math.max(0,falta-M))}.</p>`:cp<obj?`<p class="note w">Queda menos del ${obj} % en caja.</p>`:''}</div>`};
+  return `<div class="card" style="margin-bottom:22px"><h2>Cada mes</h2><p class="note" style="margin-top:-6px">Lo que facturan tus clientes mensuales y adónde va cada franco.</p><div class="astat dsg"><span>Facturado al mes (clientes activos)</span><b>${chf(M)}</b><span>− Freelances mensuales</span><b>${chf(fzm)}</b><span>− Gastos fijos de la empresa</span><b>${chf(fj)}</b><span>− Obligaciones de independiente <small class="note">(${Math.round(oblP()*100)} %)</small></span><b>${chf(Math.round(ob))}</b><span class="tot">= Beneficio neto</span><b class="tot ${neto<0?'dn':''}">${chf(Math.round(neto))}</b><span class="sub">Tu sueldo neto</span><b>${chf(su)}</b><span class="sub" style="padding-left:28px">de ahí, tus gastos personales</span><b class="note">${chf(+st().personales||0)}</b><span class="sub" style="padding-left:28px">te quedan para ahorrar</span><b class="note">${chf(su-(+st().personales||0))}</b><span class="sub">Queda en la empresa (caja)</span><b class="${caja<0?'dn':cp<obj?'wn':'up'}">${chf(Math.round(caja))}${M&&caja>=0?' · '+cp+' %':''}</b></div>${caja<0?`<p class="note w">Para pagar todo y tu sueldo necesitas facturar ${chf(falta)} al mes en cuotas. Te faltan ${chf(Math.max(0,falta-M))}.</p>`:cp<obj?`<p class="note w">Queda menos del ${obj} % en caja.</p>`:''}</div>`};
 V.servicios=()=>{
   const rows=[...S.services],miss=missingWeb(),ORDER=['Packs','Por proyecto (forfait)','Mensual','Anual','Por horas'];
   const grp=x=>/pack|iris/i.test(x.nombre||'')?'Packs':x.unidad==='mes'?'Mensual':x.unidad==='año'?'Anual':x.unidad==='hora'?'Por horas':'Por proyecto (forfait)';
@@ -743,8 +746,8 @@ V.horas=()=>{
 };
 V.ajustes=()=>{const s=st();return head('Tarifa y <em>ajustes</em>','Tu tarifa sale de tus costes reales. Cambia una cifra y todo el CRM se recalcula.')+
   `<div class="grid2"><div class="card"><h2>Cálculo de la tarifa</h2><div class="f" id="setf">
-  ${[['ingreso','A. Sueldo neto que quieres al mes'],['fijos','B. Gastos fijos al mes'],['avs','C. AVS/AI/APG (% del beneficio)'],['imp','D. Reserva impuestos (% del beneficio)'],['horasAnio','E. Horas facturables al año'],['caja','Dejar en caja (% de lo facturado)'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Coste por hora fijo (0 = automático)'],['venta','Tarifa de venta por hora (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
-  <p class="note" style="margin-top:12px">Gastos fijos ${chf(s.fijos)} + sueldo neto ${chf(s.ingreso)} ÷ (1 − ${Math.round(oblP()*100)} % de obligaciones) = ${chf(coste())} al mes. (${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → coste redondeado <b>${rate()} CHF/h</b> + ${s.margen} % de margen = <b>tarifa de venta ${ventaH()} CHF/h</b>, la que ve el cliente. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
+  ${[['ingreso','A. Sueldo neto que quieres al mes'],['fijos','B. Gastos fijos de la empresa al mes'],['personales','Tus gastos personales al mes (los pagas con tu sueldo)'],['avs','C. AVS/AI/APG (% del beneficio)'],['imp','D. Reserva impuestos (% del beneficio)'],['horasAnio','E. Horas facturables al año'],['caja','Dejar en caja (% de lo facturado)'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Coste por hora fijo (0 = automático)'],['venta','Tarifa de venta por hora (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Gastos de la empresa ${chf(s.fijos)} + tu sueldo neto ${chf(s.ingreso)} ÷ (1 − ${Math.round(oblP()*100)} % de obligaciones) = ${chf(coste())} al mes. (${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → coste redondeado <b>${rate()} CHF/h</b> + ${s.margen} % de margen = <b>tarifa de venta ${ventaH()} CHF/h</b>, la que ve el cliente. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
   <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN'],['equipo','Equipo (nombres separados por comas)','w']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
   <div><label for="s-tva">IVA (%)</label><input id="s-tva" data-s="tva" type="number" step="0.1" value="${esc(s.tva)}"></div><div><label for="s-tvaOn">¿Inscrito en el IVA?</label><select id="s-tvaOn" data-s="tvaOn"><option value="false" ${!s.tvaOn?'selected':''}>No</option><option value="true" ${s.tvaOn?'selected':''}>Sí, facturar con IVA</option></select></div></div>
   <p class="note">En Suiza la inscripción es obligatoria al superar 100 000 CHF de cifra de negocio anual. Tu objetivo (${chf(coste()*12)}) la supera: confírmalo con tu contable.</p></div></div>
@@ -1050,7 +1053,7 @@ route();sync(window.claude?'Conectando con la nube…':'Guardado en este navegad
   if(!d){sync('Guardado en este navegador');return}
   db=d;COLS.forEach(c=>S[c]=[]);let got=0;const tm=setTimeout(()=>{if(!got)sync('La nube tarda en responder…')},10000);
   COLS.forEach(c=>db.collection(c).onSnapshot(s=>{got++;clearTimeout(tm);S[c]=s.docs.map(x=>({...x.data()}));sync('Sincronizado en la nube');render()},err=>sync('Error de sincronización: '+(err.message||err.code))));
-  db.doc('settings/main').onSnapshot(s=>{if(s.exists)S.settings={...DEF_SET,...s.data()};render()},()=>{});
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){S.settings={...DEF_SET,setV:0,...s.data()};if(migSet()){putSet();return}}render()},()=>{});
 })();
 }
 </script>
