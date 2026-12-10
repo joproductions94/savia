@@ -509,38 +509,51 @@ const NET=[['ig','Instagram','https://instagram.com/'],['fb','Facebook','https:/
 const linkOf=(k,v)=>{v=String(v||'').trim();if(!v)return'';if(/^https:\/\//.test(v))return v;const n=NET.find(x=>x[0]===k);return n&&n[2]?n[2]+v.replace(/^@/,''):''};
 const socials=c=>!NET.some(n=>c.redes?.[n[0]])?'':`<span class="soc">${NET.filter(n=>c.redes?.[n[0]]).map(n=>{const u=linkOf(n[0],c.redes[n[0]]);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${n[1]}</a>`:`<span>${n[1]}</span>`}).join(' ')}</span>`;
 
+const resumenMes=()=>{const M=mrr(),fzm=S.contracts.filter(c=>c.tipo==='freelance'&&c.period==='mensual'&&c.estado!=='terminado').reduce((a,c)=>a+(+c.importe||0),0),
+  cf=+st().cargas+ +st().fijos,su=+st().ingreso,quedo=M-fzm-cf,ben=quedo-su;
+  return `<div class="card" style="margin-bottom:22px"><h2>Cada mes</h2><p class="note" style="margin-top:-6px">Lo que entra con tus clientes mensuales, menos lo que cuesta funcionar.</p><div class="astat" style="max-width:480px"><span>Ingresos mensuales (clientes activos)</span><b>${chf(M)}</b><span>− Freelances mensuales</span><b>${chf(fzm)}</b><span>− Cargas sociales</span><b>${chf(+st().cargas)}</b><span>− Gastos fijos</span><b>${chf(+st().fijos)}</b><span><b>= Te queda</b></span><b>${chf(quedo)}</b><span>− Tu sueldo deseado</span><b>${chf(su)}</b><span><b>Beneficio del mes</b></span><b class="${ben<0?'dn':''}">${chf(ben)}</b></div>${ben<0?'<p class="note w" style="margin-top:12px">No cubres tu sueldo: sube precios o consigue más clientes mensuales.</p>':''}</div>`};
 V.servicios=()=>{
-  const rows=[...S.services].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)),miss=missingWeb();
-  return head('Servicios y <em>precios</em>','Cada servicio tiene un <b>precio para cobrar</b> y un <b>precio mínimo</b>. Si el cliente pide menos que el mínimo, pierdes dinero.',`${mcp?'<button class="btn" data-a="n-cat">Traer de Notion</button>':''}<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
-  (miss.length&&S.services.length?`<p class="note w" style="margin:0 0 16px">Faltan ${miss.length} servicios de tu web. <button class="btn sm pri" data-a="addweb">Añadirlos</button></p>`:'')+
+  const rows=[...S.services],miss=missingWeb(),ORDER=['Packs','Por proyecto (forfait)','Mensual','Anual','Por horas'];
+  const grp=x=>/pack|iris/i.test(x.nombre||'')?'Packs':x.unidad==='mes'?'Mensual':x.unidad==='año'?'Anual':x.unidad==='hora'?'Por horas':'Por proyecto (forfait)';
+  const fila=x=>{const fl=sueloP(x.horas,x.externos),j=justoP(x.horas,x.externos,mktOf(x)),low=x.cobrado&&x.cobrado<fl;
+    return `<tr class="click" data-svc="${esc(x.id)}"><td><b>${esc(x.nombre)}</b><br><small class="note">${esc(x.cat)}</small></td><td class="n">${hrs(x.horas)}</td><td class="n"><b>${num(j)}</b></td><td class="n">${num(fl)}</td><td class="n ${low?'dn':''}">${x.cobrado?num(x.cobrado):'—'}</td><td class="n"><button class="btn sm" data-a="cot" data-s="${esc(x.id)}">Cotizar</button></td></tr>`};
+  const lista=ORDER.map(g=>[g,rows.filter(x=>grp(x)===g).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''))]).filter(([,l])=>l.length);
+  return head('Servicios y <em>precios</em>','Lista de precios por tipo de cobro y packs. Cada servicio tiene un <b>precio para cobrar</b> y un <b>precio mínimo</b>: por debajo del mínimo pierdes dinero.',`${mcp?'<button class="btn" data-a="n-cat">Traer de Notion</button>':''}<button class="btn pri" data-a="newsvc">Nuevo servicio</button>`)+
+  (rows.length?resumenMes():'')+
+  (miss.length&&rows.length?`<p class="note w" style="margin:0 0 16px">Faltan ${miss.length} servicios de tu web. <button class="btn sm pri" data-a="addweb">Añadirlos</button></p>`:'')+
   cotiz()+
-  (rows.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th>Unidad</th><th class="n">Horas</th><th class="n">Cobra</th><th class="n">Mínimo</th><th class="n">Antes / web</th><th></th></tr></thead><tbody>${rows.map(x=>{const fl=sueloP(x.horas,x.externos),j=justoP(x.horas,x.externos,mktOf(x)),low=x.cobrado&&x.cobrado<fl;
-   return `<tr class="click" data-svc="${esc(x.id)}"><td><b>${esc(x.nombre)}</b><br><small class="note">${esc(x.cat)}</small></td><td>${esc(x.unidad)}</td><td class="n">${hrs(x.horas)}</td><td class="n"><b>${num(j)}</b></td><td class="n">${num(fl)}</td><td class="n ${low?'dn':''}">${x.cobrado?num(x.cobrado):'—'}</td><td class="n"><button class="btn sm" data-a="cot" data-s="${esc(x.id)}">Cotizar</button></td></tr>`}).join('')}</tbody></table></div><p class="note">«Antes / web» en rojo: está por debajo del mínimo.</p>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (${BASE.length+WEBSVC.length} servicios)</button></div>`);
+  (lista.length?lista.map(([g,l])=>`<h3 style="font-size:16px;margin:24px 0 8px">${g} <small class="note">${l.length}</small></h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th class="n">Horas</th><th class="n">Cobra</th><th class="n">Mínimo</th><th class="n">Antes / web</th><th></th></tr></thead><tbody>${l.map(fila).join('')}</tbody></table></div>`).join('')+`<p class="note">«Antes / web» en rojo: está por debajo del mínimo.</p>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (${BASE.length+WEBSVC.length} servicios)</button></div>`);
 };
 const missingWeb=()=>WEBSVC.filter(w=>!S.services.some(x=>x.id===w.id||nrm(x.nombre)===nrm(w.nombre)||nrm(x.nombre)===nrm(w.fr)));
-let Q={nombre:'',sid:'',h:10,e:0,m:'forfait',c:1,p:'',cli:''};
+let Q={nombre:'',sid:'',h:10,e:0,m:'forfait',c:1,p:'',cli:'',fl:'',hf:0};
 function cotiz(){const names=S.services.map(x=>x.nombre);
   return `<div class="card cot" id="cot"><h2>Cotizador</h2><p class="note" style="margin-top:-6px">Elige un servicio del catálogo o escribe uno nuevo, ajusta las horas que te va a llevar y mira cuánto cobrar.</p>
   <div class="cotg"><div class="f">
    <div class="w"><label for="q-s">Servicio</label><input id="q-s" list="q-list" value="${esc(Q.nombre)}" placeholder="Escribe o elige: web, reel, CRM, asistente IA…" autocomplete="off"><datalist id="q-list">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
    <div><label for="q-h">Horas que te llevará</label><input id="q-h" type="number" step="0.5" min="0" value="${Q.h}"></div>
-   <div><label for="q-e">Costes externos (CHF)</label><input id="q-e" type="number" min="0" value="${Q.e}"></div>
+   <div><label for="q-e">Costes externos (CHF)</label><input id="q-e" type="number" min="0" value="${Q.e}"></div><div class="w"><label for="q-f">Freelance (opcional)</label><select id="q-f"><option value="">Lo hago yo</option>${S.freelancers.map(f=>`<option value="${esc(f.id)}" ${Q.fl===f.id?'selected':''}>${esc(f.nombre)} · ${num(f.tarifa)} CHF/h</option>`).join('')}</select></div><div><label for="q-hf">Horas del freelance</label><input id="q-hf" type="number" step="0.5" min="0" value="${Q.hf}"></div>
    <div><label for="q-m">Cómo lo cobras</label><select id="q-m"><option value="forfait" ${Q.m==='forfait'?'selected':''}>Proyecto, una vez</option><option value="mes" ${Q.m==='mes'?'selected':''}>Cada mes</option><option value="hora" ${Q.m==='hora'?'selected':''}>Por horas</option></select></div>
    <div id="q-cw"><label for="q-c">Compromiso</label><select id="q-c">${Object.entries(DESC).map(([k,d])=>`<option value="${k}" ${+Q.c===+k?'selected':''}>${k==='1'?'Mes a mes, sin descuento':k+' meses · −'+d+' %'}</option>`).join('')}</select></div>
    <div class="w"><label for="q-p">Precio que vas a pedir (opcional)</label><input id="q-p" type="number" min="0" step="10" value="${Q.p}" placeholder="vacío = precio justo"></div>
   </div><div id="q-res"></div></div>
   <div class="cota"><select id="q-cli" aria-label="Cliente"><option value="">Elige un cliente…</option>${S.clients.filter(c=>c.estado!=='Perdido').map(c=>`<option value="${esc(c.id)}" ${Q.cli===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><button class="btn pri" data-a="q-add">Añadir al cliente</button><button class="btn" data-a="q-save" id="q-sv">Guardar en el catálogo</button></div></div>`}
-function qRead(){const g=id=>$('#'+id);if(!g('q-s'))return;Q.nombre=g('q-s').value.trim();Q.h=+String(g('q-h').value).replace(',','.')||0;Q.e=+g('q-e').value||0;Q.m=g('q-m').value;Q.c=+g('q-c').value||1;Q.p=g('q-p').value;Q.cli=g('q-cli').value}
-function qPrice(){const m0=Q.m,x=S.services.find(y=>y.id===Q.sid),mk=mktOf(x||{nombre:Q.nombre,unidad:m0});
-  const fl=m0==='hora'?Math.ceil(rateRaw()):sueloP(Q.h,Q.e),rc=m0==='hora'?ventaH():calcP(Q.h,Q.e),ju=m0==='hora'?ventaH():justoP(Q.h,Q.e,mk);
-  const d=m0==='mes'?DESC[Q.c]||0:0,base=d?Math.max(fl,r10(ju*(1-d/100))):ju,fin=Q.p!==''?+Q.p:base;return{fl,rc,ju,d,base,fin,mk,x}}
+function qRead(){const g=id=>$('#'+id);if(!g('q-s'))return;Q.nombre=g('q-s').value.trim();Q.h=+String(g('q-h').value).replace(',','.')||0;Q.e=+g('q-e').value||0;Q.m=g('q-m').value;Q.c=+g('q-c').value||1;Q.p=g('q-p').value;Q.cli=g('q-cli').value;Q.fl=g('q-f')?.value||'';Q.hf=+String(g('q-hf')?.value||0).replace(',','.')||0}
+function qPrice(){const m0=Q.m,x=S.services.find(y=>y.id===Q.sid),mk=mktOf(x||{nombre:Q.nombre,unidad:m0}),fz=S.freelancers.find(f=>f.id===Q.fl)||null,mg=1+st().margen/100,e=+Q.e||0;
+  const hf=fz?Math.min(Math.max(+Q.hf||0,0),Q.h):0,tf=fz?+fz.tarifa||0:0,ho=Q.h-hf;
+  let fl,rc,ju;
+  if(m0==='hora'){fl=Math.ceil(rateRaw());rc=ventaH();ju=rc}
+  else if(fz){fl=r10(ho*rateRaw()+hf*tf+e);rc=r10(ho*ventaH()+(hf*tf+e)*mg);ju=rc}
+  else{fl=sueloP(Q.h,Q.e);rc=calcP(Q.h,Q.e);ju=justoP(Q.h,Q.e,mk)}
+  const d=m0==='mes'?DESC[Q.c]||0:0,base=d?Math.max(fl,r10(ju*(1-d/100))):ju,fin=Q.p!==''?+Q.p:base;
+  return{fl,rc,ju,d,base,fin,mk,x,fz,hf,tf}}
 function qCalc(){qRead();const r=$('#q-res');if(!r)return;$('#q-cw').style.display=Q.m==='mes'?'':'none';
-  const {fl,ju,d,fin,mk,x}=qPrice(),u=Q.m==='mes'?' CHF/mes':Q.m==='hora'?' CHF/h':' CHF',pierde=fin<fl;
+  const {fl,ju,d,fin,mk,x,fz,hf,tf}=qPrice(),u=Q.m==='mes'?' CHF/mes':Q.m==='hora'?' CHF/h':' CHF',pierde=fin<fl,ben=fin-fl,bp=fin>0?Math.round(ben/fin*100):0;
   const aviso=pierde?`<b>Pierdes dinero:</b> estás ${chf(fl-fin)} por debajo del mínimo. Reduce el alcance antes que el precio.`:(mk&&mk.max&&fin>mk.max?`Por encima de lo que cobran otras agencias (hasta ${chf(mk.max)}). Justifícalo con el alcance.`:'');
   $('#q-sv').style.display=x||!Q.nombre?'none':'';
   r.innerHTML=`<div class="qbig ${pierde?'dn':''}"><div><div class="note">Cobra</div><div class="qp">${num(fin)}<small>${u}</small></div>${d&&Q.p===''?`<div class="note">Sin compromiso: ${chf(ju)}${Q.m==='mes'?' /mes':''}. Con ${Q.c} meses: ${chf(fin*Q.c)} en total.</div>`:''}</div><div><div class="note">Precio mínimo</div><div class="qp qmin">${num(fl)}<small>${u}</small></div><div class="note">No bajes de aquí si el cliente pide menos.</div></div></div>
+  <div class="qbig ${ben<0?'dn':bp<10?'wn':''}" style="margin-top:12px"><div><div class="note">Te queda de beneficio</div><div class="qp">${num(ben)}<small>${u}</small></div><div class="note">${bp} % del precio${fz?` · con ${esc(fz.nombre)}: ${hrs(hf)} h × ${num(tf)} CHF/h = ${num(hf*tf)} CHF`:''}</div></div></div>
   ${aviso?`<p class="note w" style="margin:10px 0 0">${aviso}</p>`:''}
-  ${x?.web?`<p class="note" style="margin:8px 0 0">En tu web: desde ${chf(x.web)}${u}.</p>`:''}`}
+  ${x?.web?`<p class="note" style="margin:8px 0 0">En tu web: desde ${chf(x.web)}.</p>`:''}`}
 function qPick(id){const x=svc(id);if(!x)return;Q={...Q,nombre:x.nombre,sid:x.id,h:+x.horas||0,e:+x.externos||0,m:x.unidad==='mes'?'mes':x.unidad==='hora'?'hora':'forfait',c:1,p:''}}
 
 
