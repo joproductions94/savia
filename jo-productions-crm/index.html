@@ -201,7 +201,7 @@ dialog::backdrop{background:#0F1B2Ab3}
 .aside-c h3{font-size:13px;color:var(--mute);margin:2px 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .aside-c select{width:100%;margin-bottom:8px;min-height:42px}
 .aside-c .legend2{flex-direction:column;gap:6px;margin:0}
-.astat{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}.astat b{text-align:right;font-variant-numeric:tabular-nums}
+.dh{font-size:14px;margin:18px 0 8px}.dsg{max-width:520px}.dsg .tot{font-weight:800;border-top:1px solid var(--line);padding-top:6px}.dsg .sub{padding-left:14px;color:var(--mute)}.dsg small{font-weight:400}.pack{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.astat{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}.astat b{text-align:right;font-variant-numeric:tabular-nums}
 .dsel h3{font-size:15px;margin:14px 0 8px}
 @media(max-width:999px){.minical{display:none}}
 .atools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.atools h2{margin:0 auto 0 0;font-size:22px}.atools select{width:auto;min-height:44px}
@@ -310,7 +310,7 @@ const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août',
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
 const CATS=['Sitio web','Aplicación web','Inteligencia artificial','Automatización','Publicidad','Redes sociales','Vídeo','Foto','IRIS','Por horas'];
-const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,avs:10,imp:12,caja:10,fijos:4900,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
 ['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
@@ -392,7 +392,22 @@ const saveLocal=()=>{if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))
 
 /* ---------- precios ---------- */
 const st=()=>S.settings;
-const coste=()=>(+st().ingreso+ +st().cargas+ +st().fijos);
+/* Obligaciones de independiente: AVS/AI/APG + reserva de impuestos, en % del beneficio */
+const oblP=()=>((+st().avs||0)+(+st().imp||0))/100;
+const coste=()=>Math.round(+st().fijos+ +st().ingreso/(1-oblP()));
+const sueldoH=()=>+st().ingreso*12/(+st().horasAnio||1);
+const fijosH=()=>+st().fijos*12/(+st().horasAnio||1);
+/* Desglose de lo facturado: ho = horas propias, ext = freelance + costes externos */
+const desg=(fact,ho,ext)=>{const fj=ho*fijosH(),R=fact-ext-fj,ob=Math.max(0,R)*oblP(),neto=R-ob,su=Math.min(Math.max(neto,0),ho*sueldoH()),caja=neto-su;return{fact,ext,fj,ob,neto,su,caja,ho}};
+const desgHtml=(d,u)=>{const cp=d.fact>0?Math.round(d.caja/d.fact*100):0,obj=+st().caja||0,R=v=>`${num(Math.round(v))}${u}`;
+  return `<div class="astat dsg"><span>Facturado</span><b>${R(d.fact)}</b>
+  ${d.ext?`<span>− Freelance y costes externos</span><b>${R(d.ext)}</b>`:''}
+  <span>− Gastos fijos <small class="note">(${hrs(d.ho)} h × ${num(Math.round(fijosH()))})</small></span><b>${R(d.fj)}</b>
+  <span>− Obligaciones de independiente <small class="note">(${Math.round(oblP()*100)} %: AVS ${num(st().avs)} % + impuestos ${num(st().imp)} %)</small></span><b>${R(d.ob)}</b>
+  <span class="tot">= Beneficio neto</span><b class="tot ${d.neto<0?'dn':''}">${R(d.neto)}</b>
+  <span class="sub">Para ti, sueldo <small class="note">(${hrs(d.ho)} h × ${num(Math.round(sueldoH()))})</small></span><b>${R(d.su)}</b>
+  <span class="sub">Queda en la empresa (caja)</span><b class="${d.caja<0?'dn':cp<obj?'wn':'up'}">${R(d.caja)}${d.caja>=0?' · '+cp+' %':''}</b></div>
+  ${d.neto<0?'<p class="note w">Pierdes dinero: no cubres los gastos.</p>':cp<obj?`<p class="note w">Deja menos del ${obj} % en caja: sube el precio o reduce horas.</p>`:`<p class="note">Cumple el objetivo de dejar al menos ${obj} % en caja.</p>`}`};
 const rateRaw=()=>coste()*12/(+st().horasAnio||1);
 const rate=()=>+st().tarifa||Math.ceil(rateRaw()/10)*10;
 const r10=n=>Math.round(n/10)*10;
@@ -476,7 +491,7 @@ V.panel=()=>{
   const toGen=S.clients.filter(c=>c.estado==='Activo'&&(c.lineas||[]).some(isRec)&&!S.invoices.some(i=>i.auto===c.id+'-'+m)).length;
   if(toGen)al.push(['g',`${toGen} cliente(s) con cuota mensual sin factura de ${MES[+m.slice(5)-1]}: pulsa «Generar facturas del mes»`,'#facturas']);
   const fm=vals[5];
-  return '<div class="pnl">'+head(fm>=obj?'Mes cubierto: objetivo alcanzado':`Faltan ${chf(Math.max(0,obj-fm))} para el objetivo del mes`,`Objetivo mensual ${chf(obj)} (ingreso + cargas + gastos fijos). Ingreso recurrente activo: ${chf(M)} al mes.`,`<button class="btn" data-a="gen">Generar facturas del mes</button><button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
+  return '<div class="pnl">'+head(fm>=obj?'Mes cubierto: objetivo alcanzado':`Faltan ${chf(Math.max(0,obj-fm))} para el objetivo del mes`,`Objetivo mensual ${chf(obj)} (gastos fijos + tu sueldo neto + obligaciones de independiente). Ingreso recurrente activo: ${chf(M)} al mes.`,`<button class="btn" data-a="gen">Generar facturas del mes</button><button class="btn pri" data-a="newcli">Nuevo cliente</button>`)+
   `<div class="kpis">
    <div class="kpi"><div class="l">Recurrente mensual</div><div class="fig-n">${num(M)}</div><div class="d ${M>=obj?'up':'wn'}">${Math.round(M/obj*100)} % del objetivo</div></div>
    <div class="kpi"><div class="l">Facturado este mes</div><div class="fig-n">${num(fm)}</div><div class="d ${fm>=vals[4]?'up':'dn'}">${fm>=vals[4]?'+':''}${num(fm-vals[4])} vs. mes anterior</div></div>
@@ -510,8 +525,9 @@ const linkOf=(k,v)=>{v=String(v||'').trim();if(!v)return'';if(/^https:\/\//.test
 const socials=c=>!NET.some(n=>c.redes?.[n[0]])?'':`<span class="soc">${NET.filter(n=>c.redes?.[n[0]]).map(n=>{const u=linkOf(n[0],c.redes[n[0]]);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${n[1]}</a>`:`<span>${n[1]}</span>`}).join(' ')}</span>`;
 
 const resumenMes=()=>{const M=mrr(),fzm=S.contracts.filter(c=>c.tipo==='freelance'&&c.period==='mensual'&&c.estado!=='terminado').reduce((a,c)=>a+(+c.importe||0),0),
-  cf=+st().cargas+ +st().fijos,su=+st().ingreso,quedo=M-fzm-cf,ben=quedo-su;
-  return `<div class="card" style="margin-bottom:22px"><h2>Cada mes</h2><p class="note" style="margin-top:-6px">Lo que entra con tus clientes mensuales, menos lo que cuesta funcionar.</p><div class="astat" style="max-width:480px"><span>Ingresos mensuales (clientes activos)</span><b>${chf(M)}</b><span>− Freelances mensuales</span><b>${chf(fzm)}</b><span>− Cargas sociales</span><b>${chf(+st().cargas)}</b><span>− Gastos fijos</span><b>${chf(+st().fijos)}</b><span><b>= Te queda</b></span><b>${chf(quedo)}</b><span>− Tu sueldo deseado</span><b>${chf(su)}</b><span><b>Beneficio del mes</b></span><b class="${ben<0?'dn':''}">${chf(ben)}</b></div>${ben<0?'<p class="note w" style="margin-top:12px">No cubres tu sueldo: sube precios o consigue más clientes mensuales.</p>':''}</div>`};
+  fj=+st().fijos,R=M-fzm-fj,ob=Math.max(0,R)*oblP(),neto=R-ob,su=+st().ingreso,caja=neto-su,cp=M>0?Math.round(caja/M*100):0,obj=+st().caja||0,
+  falta=Math.round(fzm+fj+su/(1-oblP()));
+  return `<div class="card" style="margin-bottom:22px"><h2>Cada mes</h2><p class="note" style="margin-top:-6px">Lo que facturan tus clientes mensuales y adónde va cada franco.</p><div class="astat dsg"><span>Facturado al mes (clientes activos)</span><b>${chf(M)}</b><span>− Freelances mensuales</span><b>${chf(fzm)}</b><span>− Gastos fijos</span><b>${chf(fj)}</b><span>− Obligaciones de independiente <small class="note">(${Math.round(oblP()*100)} %)</small></span><b>${chf(Math.round(ob))}</b><span class="tot">= Beneficio neto</span><b class="tot ${neto<0?'dn':''}">${chf(Math.round(neto))}</b><span class="sub">Tu sueldo neto</span><b>${chf(su)}</b><span class="sub">Queda en la empresa (caja)</span><b class="${caja<0?'dn':cp<obj?'wn':'up'}">${chf(Math.round(caja))}${M&&caja>=0?' · '+cp+' %':''}</b></div>${caja<0?`<p class="note w">Para pagar todo y tu sueldo necesitas facturar ${chf(falta)} al mes en cuotas. Te faltan ${chf(Math.max(0,falta-M))}.</p>`:cp<obj?`<p class="note w">Queda menos del ${obj} % en caja.</p>`:''}</div>`};
 V.servicios=()=>{
   const rows=[...S.services],miss=missingWeb(),ORDER=['Packs','Por proyecto (forfait)','Mensual','Anual','Por horas'];
   const grp=x=>/pack|iris/i.test(x.nombre||'')?'Packs':x.unidad==='mes'?'Mensual':x.unidad==='año'?'Anual':x.unidad==='hora'?'Por horas':'Por proyecto (forfait)';
@@ -525,7 +541,7 @@ V.servicios=()=>{
   (lista.length?lista.map(([g,l])=>`<h3 style="font-size:16px;margin:24px 0 8px">${g} <small class="note">${l.length}</small></h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Servicio</th><th class="n">Horas</th><th class="n">Cobra</th><th class="n">Mínimo</th><th class="n">Antes / web</th><th></th></tr></thead><tbody>${l.map(fila).join('')}</tbody></table></div>`).join('')+`<p class="note">«Antes / web» en rojo: está por debajo del mínimo.</p>`:`<div class="empty">El catálogo está vacío.<br><button class="btn pri" data-a="importcat">Importar el catálogo jo.productions (${BASE.length+WEBSVC.length} servicios)</button></div>`);
 };
 const missingWeb=()=>WEBSVC.filter(w=>!S.services.some(x=>x.id===w.id||nrm(x.nombre)===nrm(w.nombre)||nrm(x.nombre)===nrm(w.fr)));
-let Q={nombre:'',sid:'',h:10,e:0,m:'forfait',c:1,p:'',cli:'',fl:'',hf:0};
+let Q={nombre:'',sid:'',h:10,e:0,m:'forfait',c:1,p:'',cli:'',fl:'',hf:0,pack:[]};
 function cotiz(){const names=S.services.map(x=>x.nombre);
   return `<div class="card cot" id="cot"><h2>Cotizador</h2><p class="note" style="margin-top:-6px">Elige un servicio del catálogo o escribe uno nuevo, ajusta las horas que te va a llevar y mira cuánto cobrar.</p>
   <div class="cotg"><div class="f">
@@ -535,8 +551,8 @@ function cotiz(){const names=S.services.map(x=>x.nombre);
    <div><label for="q-m">Cómo lo cobras</label><select id="q-m"><option value="forfait" ${Q.m==='forfait'?'selected':''}>Proyecto, una vez</option><option value="mes" ${Q.m==='mes'?'selected':''}>Cada mes</option><option value="hora" ${Q.m==='hora'?'selected':''}>Por horas</option></select></div>
    <div id="q-cw"><label for="q-c">Compromiso</label><select id="q-c">${Object.entries(DESC).map(([k,d])=>`<option value="${k}" ${+Q.c===+k?'selected':''}>${k==='1'?'Mes a mes, sin descuento':k+' meses · −'+d+' %'}</option>`).join('')}</select></div>
    <div class="w"><label for="q-p">Precio que vas a pedir (opcional)</label><input id="q-p" type="number" min="0" step="10" value="${Q.p}" placeholder="vacío = precio justo"></div>
-  </div><div id="q-res"></div></div>
-  <div class="cota"><select id="q-cli" aria-label="Cliente"><option value="">Elige un cliente…</option>${S.clients.filter(c=>c.estado!=='Perdido').map(c=>`<option value="${esc(c.id)}" ${Q.cli===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><button class="btn pri" data-a="q-add">Añadir al cliente</button><button class="btn" data-a="q-save" id="q-sv">Guardar en el catálogo</button></div></div>`}
+  </div><div id="q-res"></div></div><div id="q-pack"></div>
+  <div class="cota"><select id="q-cli" aria-label="Cliente"><option value="">Elige un cliente…</option>${S.clients.filter(c=>c.estado!=='Perdido').map(c=>`<option value="${esc(c.id)}" ${Q.cli===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><button class="btn" data-a="q-pk">Añadir al pack</button><button class="btn pri" data-a="q-add">Añadir al cliente</button><button class="btn" data-a="q-save" id="q-sv">Guardar en el catálogo</button></div></div>`}
 function qRead(){const g=id=>$('#'+id);if(!g('q-s'))return;Q.nombre=g('q-s').value.trim();Q.h=+String(g('q-h').value).replace(',','.')||0;Q.e=+g('q-e').value||0;Q.m=g('q-m').value;Q.c=+g('q-c').value||1;Q.p=g('q-p').value;Q.cli=g('q-cli').value;Q.fl=g('q-f')?.value||'';Q.hf=+String(g('q-hf')?.value||0).replace(',','.')||0}
 function qPrice(){const m0=Q.m,x=S.services.find(y=>y.id===Q.sid),mk=mktOf(x||{nombre:Q.nombre,unidad:m0}),fz=S.freelancers.find(f=>f.id===Q.fl)||null,mg=1+st().margen/100,e=+Q.e||0;
   const hf=fz?Math.min(Math.max(+Q.hf||0,0),Q.h):0,tf=fz?+fz.tarifa||0:0,ho=Q.h-hf;
@@ -546,15 +562,24 @@ function qPrice(){const m0=Q.m,x=S.services.find(y=>y.id===Q.sid),mk=mktOf(x||{n
   else{fl=sueloP(Q.h,Q.e);rc=calcP(Q.h,Q.e);ju=justoP(Q.h,Q.e,mk)}
   const d=m0==='mes'?DESC[Q.c]||0:0,base=d?Math.max(fl,r10(ju*(1-d/100))):ju,fin=Q.p!==''?+Q.p:base;
   return{fl,rc,ju,d,base,fin,mk,x,fz,hf,tf}}
+function qItem(){const p=qPrice(),hr=Q.m==='hora',ho=hr?1:Math.max(0,Q.h-p.hf),ext=hr?0:p.hf*p.tf+(+Q.e||0);return{...p,ho,ext}}
 function qCalc(){qRead();const r=$('#q-res');if(!r)return;$('#q-cw').style.display=Q.m==='mes'?'':'none';
-  const {fl,ju,d,fin,mk,x,fz,hf,tf}=qPrice(),u=Q.m==='mes'?' CHF/mes':Q.m==='hora'?' CHF/h':' CHF',pierde=fin<fl,ben=fin-fl,bp=fin>0?Math.round(ben/fin*100):0;
+  const it=qItem(),{fl,ju,d,fin,mk,x,fz,hf,tf}=it,u=Q.m==='mes'?' CHF/mes':Q.m==='hora'?' CHF/h':' CHF',pierde=fin<fl;
   const aviso=pierde?`<b>Pierdes dinero:</b> estás ${chf(fl-fin)} por debajo del mínimo. Reduce el alcance antes que el precio.`:(mk&&mk.max&&fin>mk.max?`Por encima de lo que cobran otras agencias (hasta ${chf(mk.max)}). Justifícalo con el alcance.`:'');
   $('#q-sv').style.display=x||!Q.nombre?'none':'';
   r.innerHTML=`<div class="qbig ${pierde?'dn':''}"><div><div class="note">Cobra</div><div class="qp">${num(fin)}<small>${u}</small></div>${d&&Q.p===''?`<div class="note">Sin compromiso: ${chf(ju)}${Q.m==='mes'?' /mes':''}. Con ${Q.c} meses: ${chf(fin*Q.c)} en total.</div>`:''}</div><div><div class="note">Precio mínimo</div><div class="qp qmin">${num(fl)}<small>${u}</small></div><div class="note">No bajes de aquí si el cliente pide menos.</div></div></div>
-  <div class="qbig ${ben<0?'dn':bp<10?'wn':''}" style="margin-top:12px"><div><div class="note">Te queda de beneficio</div><div class="qp">${num(ben)}<small>${u}</small></div><div class="note">${bp} % del precio${fz?` · con ${esc(fz.nombre)}: ${hrs(hf)} h × ${num(tf)} CHF/h = ${num(hf*tf)} CHF`:''}</div></div></div>
   ${aviso?`<p class="note w" style="margin:10px 0 0">${aviso}</p>`:''}
-  ${x?.web?`<p class="note" style="margin:8px 0 0">En tu web: desde ${chf(x.web)}.</p>`:''}`}
-function qPick(id){const x=svc(id);if(!x)return;Q={...Q,nombre:x.nombre,sid:x.id,h:+x.horas||0,e:+x.externos||0,m:x.unidad==='mes'?'mes':x.unidad==='hora'?'hora':'forfait',c:1,p:''}}
+  <h3 class="dh">Desglose de lo que cobras${Q.m==='mes'?' (cada mes)':Q.m==='hora'?' (por hora)':''}</h3>${desgHtml(desg(fin,it.ho,it.ext),'')}
+  ${fz?`<p class="note">Freelance ${esc(fz.nombre)}: ${hrs(hf)} h × ${num(tf)} CHF/h = ${chf(hf*tf)}. Tú haces ${hrs(it.ho)} h.</p>`:''}
+  ${x?.web?`<p class="note" style="margin:8px 0 0">En tu web: desde ${chf(x.web)}.</p>`:''}`;
+  qPack()}
+function qPack(){const el=$('#q-pack');if(!el)return;const P=Q.pack||[];if(!P.length){el.innerHTML='';return}
+  const one=P.filter(i=>i.m!=='mes'),rec=P.filter(i=>i.m==='mes'),sum=(l,k)=>l.reduce((a,i)=>a+i[k],0);
+  const blk=(l,t,u)=>l.length?`<h3 class="dh">${t}: ${chf(sum(l,'fin'))}${u}</h3>${desgHtml(desg(sum(l,'fin'),sum(l,'ho'),sum(l,'ext')),'')}`:'';
+  el.innerHTML=`<div class="pack"><h2>Pack <small class="note">${P.length} servicio(s)</small></h2><table class="tbl"><tbody>${P.map((i,n)=>`<tr><td>${esc(i.nombre)}${i.fz?` <small class="note">· con ${esc(i.fz)}</small>`:''}</td><td class="n">${hrs(i.h)} h</td><td class="n"><b>${num(i.fin)}</b>${i.m==='mes'?' /mes':i.m==='hora'?' /h':''}</td><td class="n"><button class="btn sm del" data-a="q-pkdel" data-i="${n}" aria-label="Quitar">×</button></td></tr>`).join('')}</tbody></table>
+  ${blk(one,'Una vez','')}${blk(rec,'Cada mes',' /mes')}
+  <div class="acts"><button class="btn pri" data-a="q-pkadd">Añadir el pack al cliente</button><button class="btn" data-a="q-pkclr">Vaciar pack</button></div></div>`}
+function qPick(id){const x=svc(id);if(!x)return;Q={...Q,nombre:x.nombre,sid:x.id,h:+x.horas||0,e:+x.externos||0,m:x.unidad==='mes'?'mes':x.unidad==='hora'?'hora':'forfait',c:1,p:'',fl:'',hf:0}}
 
 
 V.facturas=()=>{
@@ -718,8 +743,8 @@ V.horas=()=>{
 };
 V.ajustes=()=>{const s=st();return head('Tarifa y <em>ajustes</em>','Tu tarifa sale de tus costes reales. Cambia una cifra y todo el CRM se recalcula.')+
   `<div class="grid2"><div class="card"><h2>Cálculo de la tarifa</h2><div class="f" id="setf">
-  ${[['ingreso','A. Ingreso deseado al mes'],['cargas','B. Cargas sociales al mes'],['fijos','C. Gastos fijos al mes'],['horasAnio','D. Horas facturables al año'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Coste por hora fijo (0 = automático)'],['venta','Tarifa de venta por hora (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
-  <p class="note" style="margin-top:12px">(${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → coste redondeado <b>${rate()} CHF/h</b> + ${s.margen} % de margen = <b>tarifa de venta ${ventaH()} CHF/h</b>, la que ve el cliente. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
+  ${[['ingreso','A. Sueldo neto que quieres al mes'],['fijos','B. Gastos fijos al mes'],['avs','C. AVS/AI/APG (% del beneficio)'],['imp','D. Reserva impuestos (% del beneficio)'],['horasAnio','E. Horas facturables al año'],['caja','Dejar en caja (% de lo facturado)'],['margen','Margen (%)'],['minimo','Precio mínimo por proyecto'],['tarifa','Coste por hora fijo (0 = automático)'],['venta','Tarifa de venta por hora (0 = automática)'],['plazo','Plazo de pago (días)']].map(([k,l])=>`<div><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" type="number" value="${esc(s[k])}"></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Gastos fijos ${chf(s.fijos)} + sueldo neto ${chf(s.ingreso)} ÷ (1 − ${Math.round(oblP()*100)} % de obligaciones) = ${chf(coste())} al mes. (${num(coste())} × 12) ÷ ${num(s.horasAnio)} h = <b>${rateRaw().toFixed(1)} CHF/h</b> → coste redondeado <b>${rate()} CHF/h</b> + ${s.margen} % de margen = <b>tarifa de venta ${ventaH()} CHF/h</b>, la que ve el cliente. Objetivo mensual: <b>${chf(coste())}</b>, unas ${num(capMes())} h facturables al mes.</p></div>
   <div class="card"><h2>Tu empresa en las facturas</h2><div class="f">${[['empresa','Nombre comercial'],['titular','Titular'],['direccion','Dirección completa','w'],['email','Correo'],['tel','Teléfono'],['ide','N.º IDE / TVA (CHE-…)'],['iban','IBAN'],['equipo','Equipo (nombres separados por comas)','w']].map(([k,l,w])=>`<div class="${w||''}"><label for="s-${k}">${l}</label><input id="s-${k}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
   <div><label for="s-tva">IVA (%)</label><input id="s-tva" data-s="tva" type="number" step="0.1" value="${esc(s.tva)}"></div><div><label for="s-tvaOn">¿Inscrito en el IVA?</label><select id="s-tvaOn" data-s="tvaOn"><option value="false" ${!s.tvaOn?'selected':''}>No</option><option value="true" ${s.tvaOn?'selected':''}>Sí, facturar con IVA</option></select></div></div>
   <p class="note">En Suiza la inscripción es obligatoria al superar 100 000 CHF de cifra de negocio anual. Tu objetivo (${chf(coste()*12)}) la supera: confírmalo con tu contable.</p></div></div>
@@ -939,6 +964,10 @@ document.addEventListener('click',e=>{
   if(a==='importcat'){[...BASE,...WEBSVC].forEach(s=>put('services',{...s}));toast('Catálogo importado')}
   if(a==='addweb'){const m=missingWeb();m.forEach(x=>put('services',{...x}));toast(`${m.length} servicios añadidos`)}
   if(a==='cot'){qPick(e.target.closest('[data-s]').dataset.s);render();$('#cot')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='q-pk'){qRead();if(!Q.nombre)return toast('Escribe el servicio');const it=qItem();(Q.pack||=[]).push({sid:Q.sid||'',nombre:Q.nombre,m:Q.m,h:Q.m==='hora'?1:Q.h,ho:it.ho,ext:it.ext,fin:it.fin,fz:it.fz?.nombre||'',motivo:it.d&&Q.p===''?`Compromiso ${Q.c} meses, −${it.d} %`:''});qPack();toast('Añadido al pack')}
+  if(a==='q-pkdel'){Q.pack.splice(+e.target.closest('[data-a]').dataset.i,1);qPack()}
+  if(a==='q-pkclr'){Q.pack=[];qPack()}
+  if(a==='q-pkadd'){qRead();const c=cli(Q.cli);if(!c)return toast('Elige un cliente');const cc=JSON.parse(JSON.stringify(c));Q.pack.forEach(i=>(cc.lineas||=[]).push({sid:i.sid,nombre:i.nombre,unidad:i.m,horas:i.h,precio:i.fin,motivo:i.motivo}));put('clients',cc);if(cc.notion&&mcp)nPushCli(cc);toast(`Pack añadido a ${c.nombre}`);Q.pack=[];qPack()}
   if(a==='q-add'){qRead();const c=cli(Q.cli);if(!c)return toast('Elige un cliente');if(!Q.nombre)return toast('Escribe el servicio');const {fin,d}=qPrice();const cc=JSON.parse(JSON.stringify(c));(cc.lineas||=[]).push({sid:Q.sid||'',nombre:Q.nombre,unidad:Q.m,horas:Q.m==='hora'?1:Q.h,precio:fin,motivo:d&&Q.p===''?`Compromiso ${Q.c} meses, −${d} %`:''});if(Q.m==='mes'&&Q.c>1)cc.meses=Math.max(+cc.meses||0,Q.c);put('clients',cc);if(cc.notion&&mcp)nPushCli(cc);toast(`Añadido a ${c.nombre}: ${chf(fin)}${Q.m==='mes'?' al mes':''}`)}
   if(a==='q-save'){qRead();svcForm({id:uid(),nombre:Q.nombre,cat:'Por horas',unidad:Q.m,horas:Q.h,externos:Q.e})}
   if(a==='export')save('jo-crm-copia-'+today()+'.json',JSON.stringify(S,null,1));if(a==='copyjson')copy(JSON.stringify(S));
