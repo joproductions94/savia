@@ -310,7 +310,7 @@ const MESFR=['janvier','février','mars','avril','mai','juin','juillet','août',
 
 const ESTADOS=['Prospecto','Propuesta','Negociación','Activo','Pausado','Perdido'];
 const CATS=['Sitio web','Aplicación web','Inteligencia artificial','Automatización','Publicidad','Redes sociales','Vídeo','Foto','IRIS','Por horas'];
-const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6000,cargas:700,avs:10,imp:12,caja:10,fijos:1000,personales:4900,setV:2,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
+const DEF_SET={empresa:'jo.productions',titular:'James Ortega',direccion:'Route du Marchet 7, 1740 Neyruz',ide:'',iban:'',email:'',tel:'078 606 20 18',ingreso:6500,cargas:700,avs:10,imp:12,caja:10,fijos:1000,personales:4900,setV:3,horasAnio:1100,tarifa:0,venta:0,equipo:'James, Anxhela, Damian',margen:15,minimo:780,tvaOn:false,tva:8.1,plazo:30,acompte:50,nCli:'aea75995-c4f5-4c93-ace1-479ec411881e',nCat:'4321fb4e-b7a2-81cd-8789-000b45132bab',nFin:'8e426271-7048-4671-beae-e14ac86fe06e',nCal:'62b7d0a9-1022-494e-b367-c04d6d2d8424'};
 /* Catálogo base del documento «Sistema de precios» (horas y precio cobrado), con el precio recomendado */
 const BASE=[
 ['s01','Refonte de sitio vitrina (5 a 8 páginas, un recorrido de pedido)','Sitio web','forfait',24,1500,3090,'Imagen y marca, móvil primero, un recorrido de pedido, fichas reorganizadas, fotos existentes retocadas, una ronda de correcciones.','Alojamiento y dominio, fotos o vídeos nuevos, publicidad, mantenimiento.'],
@@ -384,7 +384,7 @@ const DESC={1:0,3:5,6:8,12:10};
 
 const COLS=['clients','services','invoices','contracts','freelancers','horas','agenda'];
 /* v2: los 4 900 eran gastos personales (se pagan con el sueldo), no de la empresa */
-const migSet=()=>{const t=S.settings;if((+t.setV||0)>=2)return false;if(t.personales==null||+t.fijos===4900){t.personales=+t.fijos===4900?4900:(+t.personales||4900);if(+t.fijos===4900)t.fijos=1000}t.setV=2;return true};
+const migSet=()=>{const t=S.settings;if((+t.setV||0)>=3)return false;if((+t.setV||0)===2){if(+t.ingreso===6000)t.ingreso=6500;t.setV=3;return true}if(t.personales==null||+t.fijos===4900){t.personales=+t.fijos===4900?4900:(+t.personales||4900);if(+t.fijos===4900)t.fijos=1000}if(+t.ingreso===6000)t.ingreso=6500;t.setV=3;return true};
 const S={agenda:[],horas:[],clients:[],services:[],invoices:[],contracts:[],freelancers:[],settings:{...DEF_SET}};
 let db=null,dl=null,undo=null,logoData='';
 fetch('img/logo.png').then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{logoData=f.result};f.readAsDataURL(b)}).catch(()=>{});
